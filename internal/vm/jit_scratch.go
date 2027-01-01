@@ -5,8 +5,8 @@ package vm
 import (
 	"slices"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/abi"
-	"github.com/go-quickjs/go-quickjs/internal/jit/ssa"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/abi"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ssa"
 )
 
 // jitCalleePair is a callee's jitRegFeedback and its jitFeedback in one

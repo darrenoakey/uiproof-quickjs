@@ -6,7 +6,7 @@ import (
 	"os"
 	"strconv"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // The operations' tables and the choice of what the compiler owns, which

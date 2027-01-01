@@ -4,7 +4,7 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/ast"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ast"
 )
 
 // ident is an identifier named name of number id, at position start.

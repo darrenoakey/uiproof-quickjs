@@ -3,10 +3,10 @@ package compile
 import (
 	"slices"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	"github.com/go-quickjs/go-quickjs/internal/jit/abi"
-	"github.com/go-quickjs/go-quickjs/internal/jit/crash"
-	"github.com/go-quickjs/go-quickjs/internal/jit/ir"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/abi"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/crash"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ir"
 )
 
 // The lowering of typed code (bytecode.RegCode's Typed: a function of a

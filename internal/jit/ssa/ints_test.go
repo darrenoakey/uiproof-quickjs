@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	jitcompile "github.com/go-quickjs/go-quickjs/internal/jit/compile"
+	jitcompile "github.com/darrenoakey/uiproof-quickjs/internal/jit/compile"
 )
 
 // int32Phis counts f's int32 phis, and its phis of doubles a loop's

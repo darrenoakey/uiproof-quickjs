@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/ast"
-	"github.com/go-quickjs/go-quickjs/internal/wtf8"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ast"
+	"github.com/darrenoakey/uiproof-quickjs/internal/wtf8"
 )
 
 // parseOK parses src and fails the test if it does not parse.

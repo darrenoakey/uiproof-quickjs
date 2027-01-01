@@ -1,6 +1,6 @@
 package opt
 
-import "github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
+import "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
 
 // The atomic accesses on arm64, the baseline's sequences (its README's
 // Memory): a load is a load-acquire (LDAR), a store a store-release

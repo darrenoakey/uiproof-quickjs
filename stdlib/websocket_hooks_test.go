@@ -13,8 +13,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/wsproto"
-	"github.com/go-quickjs/go-quickjs/stdlib"
+	"github.com/darrenoakey/uiproof-quickjs/internal/wsproto"
+	"github.com/darrenoakey/uiproof-quickjs/stdlib"
 )
 
 // wsEcho is a server that opens a socket, sends one message saying which of

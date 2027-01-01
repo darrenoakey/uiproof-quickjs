@@ -31,9 +31,9 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"github.com/go-quickjs/go-quickjs/internal/ast"
-	"github.com/go-quickjs/go-quickjs/internal/fdlibm"
-	"github.com/go-quickjs/go-quickjs/internal/jsnum"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ast"
+	"github.com/darrenoakey/uiproof-quickjs/internal/fdlibm"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jsnum"
 )
 
 // Kind is a kind of fold, which a tool turns off to tell what each one

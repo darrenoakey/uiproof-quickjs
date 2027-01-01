@@ -3,7 +3,7 @@ package vm
 import (
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/regexp"
+	"github.com/darrenoakey/uiproof-quickjs/internal/regexp"
 )
 
 // A match's array and its strings, made together. buildMatchResult made

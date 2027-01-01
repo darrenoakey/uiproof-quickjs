@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/jsregexp"
+	"github.com/darrenoakey/uiproof-quickjs/jsregexp"
 )
 
 // The benchmarks compare this package with Go's regexp on work both can do:

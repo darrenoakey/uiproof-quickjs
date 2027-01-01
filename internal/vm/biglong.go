@@ -3,8 +3,8 @@ package vm
 import (
 	"context"
 
-	"github.com/go-quickjs/go-quickjs/internal/bignum"
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bignum"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // Long BigInt operations: a product, a quotient, a conversion to or from a

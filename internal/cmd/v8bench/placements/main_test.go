@@ -154,7 +154,7 @@ func TestPadCountsReachTheDesign(t *testing.T) {
 // the ABI0 wrapper of one (jitLeafGo.abi0), and an assembly function's by
 // its ABI0 symbol; an optional target may be absent, another may not.
 func TestTargetAddrs(t *testing.T) {
-	const vm = "github.com/go-quickjs/go-quickjs/internal/vm."
+	const vm = "github.com/darrenoakey/uiproof-quickjs/internal/vm."
 	nm := strings.Join([]string{
 		"140001000 T " + vm + "(*Runtime).callObject",
 		"140002000 T " + vm + "jitLeafGo.abi0",

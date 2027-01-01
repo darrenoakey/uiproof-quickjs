@@ -1,6 +1,6 @@
 package stringunit
 
-import . "github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
+import . "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
 
 // ARM64 is AMD64's read on arm64, using the assembler temporary too.
 func ARM64(a *Asm, s, i, t Reg, data, length int32, miss Label) {

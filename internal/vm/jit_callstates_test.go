@@ -9,8 +9,8 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/abi"
-	"github.com/go-quickjs/go-quickjs/internal/jit/mir"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/abi"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/mir"
 )
 
 // callStatesSource is a function f(x, o) of n values of each kind alive

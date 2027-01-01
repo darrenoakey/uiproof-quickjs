@@ -14,14 +14,14 @@ import (
 	"strings"
 	"testing"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
-	"github.com/go-quickjs/go-quickjs/internal/hostaccess"
-	"github.com/go-quickjs/go-quickjs/internal/jit"
-	"github.com/go-quickjs/go-quickjs/internal/jit/abi"
-	"github.com/go-quickjs/go-quickjs/internal/jit/ir"
-	"github.com/go-quickjs/go-quickjs/internal/jit/mir"
-	"github.com/go-quickjs/go-quickjs/internal/jit/ssa"
-	"github.com/go-quickjs/go-quickjs/internal/vm"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
+	"github.com/darrenoakey/uiproof-quickjs/internal/hostaccess"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/abi"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ir"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/mir"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ssa"
+	"github.com/darrenoakey/uiproof-quickjs/internal/vm"
 )
 
 // Native arm64 dumps select compilediff's arm64 decoder, as the cross

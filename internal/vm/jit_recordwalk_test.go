@@ -10,7 +10,7 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/mir"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/mir"
 )
 
 // recordWalkSrc recurses through native calls whose frames held objects in

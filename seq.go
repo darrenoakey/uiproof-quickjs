@@ -7,7 +7,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/go-quickjs/go-quickjs/internal/vm"
+	"github.com/darrenoakey/uiproof-quickjs/internal/vm"
 )
 
 // Go sequences as JavaScript iterators.

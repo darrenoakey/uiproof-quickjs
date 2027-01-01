@@ -11,8 +11,8 @@ import (
 	"time"
 	"weak"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	"github.com/go-quickjs/go-quickjs/internal/jit/ssa"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ssa"
 )
 
 // keepCellShapes are functions f(x) of n values alive at once, each in a

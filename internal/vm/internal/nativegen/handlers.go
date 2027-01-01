@@ -3,7 +3,7 @@ package nativegen
 import (
 	"fmt"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // handlerOps are the operations the native handlers answer, in the order

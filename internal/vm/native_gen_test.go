@@ -13,7 +13,7 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/vm/internal/nativegen"
+	"github.com/darrenoakey/uiproof-quickjs/internal/vm/internal/nativegen"
 )
 
 // The native handlers are generated offline by

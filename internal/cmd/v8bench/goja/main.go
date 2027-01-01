@@ -12,7 +12,7 @@ package main
 
 import (
 	"github.com/dop251/goja"
-	"github.com/go-quickjs/go-quickjs/internal/v8bench"
+	"github.com/darrenoakey/uiproof-quickjs/internal/v8bench"
 )
 
 func main() { v8bench.Main("goja", engine{}) }

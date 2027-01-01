@@ -135,7 +135,7 @@ func readLayout(exe string) (layout, error) {
 
 // parseLayout reads go tool nm's output.
 func parseLayout(nm []byte) (layout, error) {
-	const vm = "github.com/go-quickjs/go-quickjs/internal/vm."
+	const vm = "github.com/darrenoakey/uiproof-quickjs/internal/vm."
 	l := layout{syms: map[string]uint64{}}
 	type sym struct {
 		addr uint64

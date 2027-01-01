@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // builtinKeysApart are the keys of a built-in the engine has and Node 26

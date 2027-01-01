@@ -12,10 +12,10 @@ import (
 	"strings"
 	"testing"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
-	"github.com/go-quickjs/go-quickjs/stdlib"
-	"github.com/go-quickjs/go-quickjs/wasm/wasmjs"
-	"github.com/go-quickjs/go-quickjs/wasm/wat"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
+	"github.com/darrenoakey/uiproof-quickjs/stdlib"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/wasmjs"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/wat"
 )
 
 // The ES module integration's tests: each archive of testdata/esm is a tree

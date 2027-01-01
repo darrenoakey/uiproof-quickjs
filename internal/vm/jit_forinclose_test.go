@@ -6,7 +6,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/compiler/regcomp"
+	"github.com/darrenoakey/uiproof-quickjs/internal/compiler/regcomp"
 )
 
 // forInCloseSetup leaves for...in loops early every way: a break, a

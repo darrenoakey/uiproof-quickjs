@@ -8,7 +8,7 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/ssa"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ssa"
 )
 
 // peelDueSrc's rep replaces by a RegExp at each turn of its loop and, at

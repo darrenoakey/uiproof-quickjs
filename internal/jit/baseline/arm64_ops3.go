@@ -3,9 +3,9 @@
 package baseline
 
 import (
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	a64 "github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
-	"github.com/go-quickjs/go-quickjs/internal/jit/propread"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	a64 "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/propread"
 )
 
 // The arm64 templates of property reads through the caches: the inline

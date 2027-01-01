@@ -4,8 +4,8 @@ package baseline
 
 import (
 	"errors"
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	a64 "github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	a64 "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
 )
 
 // The arm64 compiler's shared routines and its ways into the handlers

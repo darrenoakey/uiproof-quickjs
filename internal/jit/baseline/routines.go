@@ -4,8 +4,8 @@ package baseline
 
 import (
 	"fmt"
-	"github.com/go-quickjs/go-quickjs/internal/jit/crash"
-	"github.com/go-quickjs/go-quickjs/internal/jit/zone"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/crash"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/zone"
 )
 
 // The routines: the code every compile's templates share -- the

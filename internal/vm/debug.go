@@ -8,7 +8,7 @@ import (
 	"sync/atomic"
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // Debugging.
@@ -38,7 +38,8 @@ type debugState struct {
 	// code it evaluates runs through.
 	paused bool
 
-	handler DebugHandler
+	handler  DebugHandler
+	observer func(ExecutionSpan)
 	// compile compiles the code a debugger evaluates, which it may though
 	// the runtime generates no code from strings.
 	compile Evaluator
@@ -74,7 +75,8 @@ type debugState struct {
 // fnDebug is the VM's record of a function compiled for a debugger, in its
 // Debug.State: how many breakpoints each statement has.
 type fnDebug struct {
-	breaks []int32
+	breaks     []int32
+	coverageID int // stable ordinal within this actual compiled script, starting at one
 	// hidden marks the statements placed above the first line of the file
 	// the script is in, by an offset: a wrapper's, which a debugger does
 	// not show or stop at. Nil where none is.
@@ -501,7 +503,7 @@ func (r *Runtime) debugLoad(fn *bytecode.Function) {
 		if f.Debug == nil || f.Debug.State != nil {
 			return
 		}
-		fd := &fnDebug{breaks: make([]int32, len(f.Debug.Statements))}
+		fd := &fnDebug{breaks: make([]int32, len(f.Debug.Statements)), coverageID: len(ds.fns) + 1}
 		for i, st := range f.Debug.Statements {
 			if line, _ := s.Position(st.Pos); line < 1 {
 				if fd.hidden == nil {
@@ -802,4 +804,82 @@ func (df *DebugFrame) Evaluate(src string) (Value, error) {
 		return r.regEvalCode(df.f, df.rc, df.regs, fn)
 	}
 	return r.evalIn(df.f, fn)
+}
+
+// ExecutionSpan is a real executed debug-bytecode event. Offsets refer to
+// the original UTF-8 script, not a transformed/instrumented JS string.
+// End==0 explicitly means the exact token span is unavailable. This is an
+// entry observation, not by itself complete block/branch coverage.
+type ExecutionSpan struct {
+	Name, Text                 string
+	Kind                       string
+	ScriptID                   int
+	FunctionID, Slot           int
+	FunctionStart, FunctionEnd int
+	Position, Start, End       int
+}
+
+func (r *Runtime) SetExecutionObserver(observer func(ExecutionSpan)) bool {
+	if r.debug == nil {
+		return false
+	}
+	r.debug.observer = observer
+	r.debug.rearm()
+	return true
+}
+
+func (r *Runtime) observeCoverage(fn *bytecode.Function, index int) {
+	if fn.Debug == nil || index < 0 || index >= len(fn.Debug.Coverage) || fn.Script == nil {
+		r.debug.observer(ExecutionSpan{Kind: "unknown"})
+		return
+	}
+	span := fn.Debug.Coverage[index]
+	text := fn.Script.Text()
+	start, end := int(fn.Start), int(fn.Start)+len(fn.Text)
+	if fn.TopLevel {
+		start, end = 0, len(text)
+	}
+	scriptID, functionID := 0, 0
+	if fd := debugOf(fn); fd != nil {
+		functionID = fd.coverageID
+	}
+	if script := r.debug.byScript[fn.Script]; script != nil {
+		scriptID = script.ID
+	}
+	r.debug.observer(ExecutionSpan{
+		Name: fn.Script.Name, Text: text, Kind: span.Kind, ScriptID: scriptID, FunctionID: functionID, Slot: index,
+		FunctionStart: start, FunctionEnd: end,
+		Position: int(span.Start), Start: int(span.Start), End: int(span.End),
+	})
+}
+
+// ExecutionCatalog returns the actual native compiler's source range catalog,
+// including never-executed functions, and ranges recorded in dropped code.
+// Callers join it with witnessed execution events; absence from the execution
+// stream is a zero count, not the absence of a range from the catalog.
+func (r *Runtime) ExecutionCatalog() []ExecutionSpan {
+	if r.debug == nil {
+		return nil
+	}
+	var catalog []ExecutionSpan
+	for _, script := range r.debug.scripts {
+		for _, fn := range script.fns {
+			if fn.Debug == nil || fn.Script == nil {
+				continue
+			}
+			text := fn.Script.Text()
+			start, end := int(fn.Start), int(fn.Start)+len(fn.Text)
+			if fn.TopLevel {
+				start, end = 0, len(text)
+			}
+			for index, span := range fn.Debug.Coverage {
+				catalog = append(catalog, ExecutionSpan{
+					Name: fn.Script.Name, Text: text, Kind: span.Kind, ScriptID: script.ID, FunctionID: debugOf(fn).coverageID, Slot: index,
+					FunctionStart: start, FunctionEnd: end,
+					Position: int(span.Start), Start: int(span.Start), End: int(span.End),
+				})
+			}
+		}
+	}
+	return catalog
 }

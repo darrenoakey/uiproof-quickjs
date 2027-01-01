@@ -4,8 +4,8 @@ import (
 	"math"
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/opcode"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/opcode"
 )
 
 // Register code's memory instructions. A load or a store of an i32 memory 0

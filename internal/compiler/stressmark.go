@@ -1,8 +1,8 @@
 package compiler
 
 import (
-	"github.com/go-quickjs/go-quickjs/internal/ast"
-	"github.com/go-quickjs/go-quickjs/internal/compiler/regcomp"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ast"
+	"github.com/darrenoakey/uiproof-quickjs/internal/compiler/regcomp"
 )
 
 // stressStatement begins statement s with a debug instruction where its

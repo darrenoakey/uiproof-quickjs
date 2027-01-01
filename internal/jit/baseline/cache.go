@@ -5,8 +5,8 @@ package baseline
 import (
 	"math/bits"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	"github.com/go-quickjs/go-quickjs/internal/jit/zone"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/zone"
 )
 
 // The register cache: the frame slots a block holds in registers, each a

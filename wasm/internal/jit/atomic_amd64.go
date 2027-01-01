@@ -1,8 +1,8 @@
 package jit
 
 import (
-	"github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 )
 
 // On amd64 every atomic store and read-modify-write is a locked

@@ -3,7 +3,7 @@ package mir
 import (
 	"math/bits"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/ir"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ir"
 )
 
 // blockLiveness is allocate's block-level liveness: for each value with a

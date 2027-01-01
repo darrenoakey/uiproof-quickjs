@@ -1,6 +1,6 @@
 package vm
 
-import "github.com/go-quickjs/go-quickjs/internal/bytecode"
+import "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 
 // Top-level code in the register form (docs/register-interpreter.md, "From
 // the AST"): the declarations a script makes before its first

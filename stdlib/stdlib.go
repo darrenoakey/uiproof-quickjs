@@ -5,7 +5,7 @@ import (
 	"io"
 	"sync/atomic"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // Config says which capabilities a runtime is given and on what terms.

@@ -9,7 +9,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 )
 
 // optRefsWAT has references in every place the optimizing tier keeps them

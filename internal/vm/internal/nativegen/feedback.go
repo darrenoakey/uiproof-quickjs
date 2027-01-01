@@ -3,7 +3,7 @@ package nativegen
 import (
 	"slices"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // The feedback dispatcher's own handlers (the feedback variant): what a

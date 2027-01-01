@@ -8,7 +8,7 @@ import (
 	"reflect"
 	"strings"
 
-	"github.com/go-quickjs/go-quickjs/internal/vm"
+	"github.com/darrenoakey/uiproof-quickjs/internal/vm"
 )
 
 // Conversion between Go and JavaScript values.

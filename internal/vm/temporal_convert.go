@@ -5,7 +5,7 @@ import (
 	"math/bits"
 
 	"github.com/go-quickjs/go-intl/temporal"
-	"github.com/go-quickjs/go-quickjs/internal/bignum"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bignum"
 )
 
 // The ToTemporalX operations, as V8 has them: a Temporal object is taken

@@ -7,9 +7,9 @@ import (
 	"sync"
 	"testing"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
-	"github.com/go-quickjs/go-quickjs/stdlib"
-	"github.com/go-quickjs/go-quickjs/wasm/wasmjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
+	"github.com/darrenoakey/uiproof-quickjs/stdlib"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/wasmjs"
 )
 
 // TestInstallInManyRuntimes checks that installing WebAssembly in many

@@ -5,7 +5,7 @@ package vm
 import (
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // literalRootSrc is babylon's parseSubscripts' shape: an object literal of

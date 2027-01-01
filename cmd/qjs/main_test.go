@@ -3,9 +3,9 @@ package main
 import (
 	"bytes"
 	"fmt"
-	"github.com/go-quickjs/go-quickjs/internal/hostaccess"
-	"github.com/go-quickjs/go-quickjs/internal/jit"
-	"github.com/go-quickjs/go-quickjs/internal/parser"
+	"github.com/darrenoakey/uiproof-quickjs/internal/hostaccess"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit"
+	"github.com/darrenoakey/uiproof-quickjs/internal/parser"
 	"io"
 	"os"
 	"path/filepath"

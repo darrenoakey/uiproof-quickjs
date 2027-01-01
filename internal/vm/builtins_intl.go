@@ -9,7 +9,7 @@ import (
 	intl "github.com/go-quickjs/go-intl"
 	"github.com/go-quickjs/go-intl/temporal"
 
-	"github.com/go-quickjs/go-quickjs/internal/jsnum"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jsnum"
 )
 
 // Intl: ECMA-402's objects over go-intl's services, which carry CLDR's data

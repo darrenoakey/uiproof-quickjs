@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/mir"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/mir"
 )
 
 // regLoopSrc's loops test at their end in register code, entered by a

@@ -7,7 +7,7 @@ import (
 	"testing"
 	"weak"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // emptySiteOf is the cache entry of the first {} of the function the global

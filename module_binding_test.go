@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // TestModuleBlockFunctions pins a function declared in a block of a module's

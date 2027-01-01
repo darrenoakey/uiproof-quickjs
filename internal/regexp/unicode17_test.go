@@ -4,7 +4,7 @@ import (
 	"testing"
 	"unicode/utf16"
 
-	"github.com/go-quickjs/go-quickjs/internal/ucd"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ucd"
 )
 
 // TestOneUnicodeVersion pins that the property escapes and the case folding,

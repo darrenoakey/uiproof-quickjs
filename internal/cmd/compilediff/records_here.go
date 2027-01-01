@@ -3,7 +3,7 @@ package main
 import (
 	"flag"
 
-	"github.com/go-quickjs/go-quickjs/internal/compiler/regcomp"
+	"github.com/darrenoakey/uiproof-quickjs/internal/compiler/regcomp"
 )
 
 // The flags this side alone has, which buildBase leaves out of the

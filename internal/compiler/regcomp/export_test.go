@@ -1,6 +1,6 @@
 package regcomp
 
-import "github.com/go-quickjs/go-quickjs/internal/bytecode"
+import "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 
 // ReachByLabels is rc's Reach as labels' table of its code answers it:
 // the code's length less the instructions at its end that follow a ret, a

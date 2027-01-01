@@ -5,8 +5,8 @@ package baseline
 import (
 	"math"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	a64 "github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	a64 "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
 )
 
 // The arm64 compiler's typed templates (typed.go): the typed handlers'

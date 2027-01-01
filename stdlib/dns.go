@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // Resolver is what DNS asks names of. *net.Resolver is one -- the system's,

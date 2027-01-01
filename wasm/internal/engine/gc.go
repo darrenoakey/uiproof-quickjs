@@ -5,7 +5,7 @@ import (
 	"sync/atomic"
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 )
 
 // GC objects.

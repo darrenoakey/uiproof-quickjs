@@ -10,7 +10,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/go-quickjs/go-quickjs/wasm/internal/internalapi"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/internalapi"
 )
 
 // ExternType is the kind of an import or an export, at its binary code.

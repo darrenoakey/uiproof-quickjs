@@ -3,7 +3,7 @@ package engine
 import (
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/wasm/internal/opcode"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/opcode"
 )
 
 // Register code's exceptions (README.md, "Traps and exceptions"). A throw

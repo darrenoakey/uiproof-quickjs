@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/mir"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/mir"
 )
 
 // loopUnboxSetup's functions each make a loop of a built-in's call with its

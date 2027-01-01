@@ -3,7 +3,7 @@ package opcode
 import (
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 )
 
 func TestNames(t *testing.T) {

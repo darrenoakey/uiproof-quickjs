@@ -14,7 +14,7 @@ import (
 	"slices"
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/zone"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/zone"
 )
 
 // Reg is a general register, X0 to X30. Register 31 is ZR in the

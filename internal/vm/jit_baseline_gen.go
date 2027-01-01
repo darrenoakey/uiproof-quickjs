@@ -2,7 +2,7 @@
 
 package vm
 
-import "github.com/go-quickjs/go-quickjs/internal/jit/baseline"
+import "github.com/darrenoakey/uiproof-quickjs/internal/jit/baseline"
 
 // BaselineRoutines is the baseline tier's routines as this build lays them
 // from its layout (baseline.BuildRoutines): what

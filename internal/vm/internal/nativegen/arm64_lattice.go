@@ -1,9 +1,9 @@
 package nativegen
 
 import (
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	"github.com/go-quickjs/go-quickjs/internal/jit/abi"
-	. "github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/abi"
+	. "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
 )
 
 // latticeARM64 is latticeAMD64 on arm64: the byte's address in rC and

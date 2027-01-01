@@ -5,7 +5,7 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/vm"
+	"github.com/darrenoakey/uiproof-quickjs/internal/vm"
 )
 
 // watchStop has the engine notice what stops it -- the context it runs

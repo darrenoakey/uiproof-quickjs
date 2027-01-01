@@ -3,10 +3,10 @@
 package vm
 
 import (
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	jitcompile "github.com/go-quickjs/go-quickjs/internal/jit/compile"
-	"github.com/go-quickjs/go-quickjs/internal/jit/ir"
-	"github.com/go-quickjs/go-quickjs/internal/jit/ssa"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	jitcompile "github.com/darrenoakey/uiproof-quickjs/internal/jit/compile"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ir"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ssa"
 )
 
 // Literal's and Define's answers in a snapshot, asked by register pc on

@@ -2,7 +2,7 @@
 
 package baseline
 
-import "github.com/go-quickjs/go-quickjs/internal/bytecode"
+import "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 
 // bigToHandler runs the comparison w at pc by its handler where R[A] is a
 // BigInt, its number word from ShortIntBase up: the native handlers

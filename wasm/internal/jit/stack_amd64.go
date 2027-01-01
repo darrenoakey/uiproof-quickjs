@@ -3,8 +3,8 @@ package jit
 import (
 	"math"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 )
 
 // The registers. DI holds the context, BX the frame's slots (L), R15

@@ -3,9 +3,9 @@ package opt
 import (
 	"fmt"
 
-	wjit "github.com/go-quickjs/go-quickjs/wasm/internal/jit"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/opcode"
+	wjit "github.com/darrenoakey/uiproof-quickjs/wasm/internal/jit"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/opcode"
 )
 
 // The reasons this tier refuses a function, which then keeps its baseline

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/go-quickjs/go-quickjs/internal/ucd"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ucd"
 )
 
 // looksLikeModule reports whether source uses the syntax only a module may:

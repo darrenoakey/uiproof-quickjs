@@ -4,7 +4,7 @@ import (
 	"errors"
 	"sync"
 
-	"github.com/go-quickjs/go-quickjs/internal/regexp"
+	"github.com/darrenoakey/uiproof-quickjs/internal/regexp"
 )
 
 // RegExp.prototype's exec and test as native leaves (leafChecks): a match

@@ -6,7 +6,7 @@ import (
 	"time"
 	"weak"
 
-	"github.com/go-quickjs/go-quickjs/internal/vm"
+	"github.com/darrenoakey/uiproof-quickjs/internal/vm"
 )
 
 // realmsLeft collects until no more of refs go, a script of the runtime's

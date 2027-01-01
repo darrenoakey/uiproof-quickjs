@@ -5,7 +5,7 @@ package vm
 import (
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit"
 )
 
 // argsShadeSrc's functions keep their arguments -- an arguments object's

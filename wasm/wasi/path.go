@@ -4,7 +4,7 @@ import (
 	"path"
 	"strings"
 
-	"github.com/go-quickjs/go-quickjs/wasm/internal/sysfs"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/sysfs"
 )
 
 // lookupSymlinkFollow is the lookupflags bit that follows a symbolic link

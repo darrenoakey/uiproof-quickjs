@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/opcode"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/opcode"
 )
 
 // The SIMD instructions: what the tier refuses of them, and how the builder

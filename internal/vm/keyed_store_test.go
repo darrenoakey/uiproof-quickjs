@@ -2,7 +2,7 @@ package vm
 
 import (
 	"encoding/json"
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 	"os"
 	"testing"
 )

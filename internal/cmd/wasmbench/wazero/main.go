@@ -13,7 +13,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/go-quickjs/go-quickjs/internal/cmd/wasmbench/internal/worker"
+	"github.com/darrenoakey/uiproof-quickjs/internal/cmd/wasmbench/internal/worker"
 	"github.com/tetratelabs/wazero"
 	"github.com/tetratelabs/wazero/api"
 	"github.com/tetratelabs/wazero/imports/wasi_snapshot_preview1"

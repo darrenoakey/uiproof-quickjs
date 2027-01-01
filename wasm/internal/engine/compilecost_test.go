@@ -18,11 +18,11 @@ import (
 	"testing"
 	"time"
 
-	ijit "github.com/go-quickjs/go-quickjs/internal/jit"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/decoder"
-	wjit "github.com/go-quickjs/go-quickjs/wasm/internal/jit"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/wast"
+	ijit "github.com/darrenoakey/uiproof-quickjs/internal/jit"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/decoder"
+	wjit "github.com/darrenoakey/uiproof-quickjs/wasm/internal/jit"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/wast"
 )
 
 // TestCompileCost times what a module costs before its code runs, phase by

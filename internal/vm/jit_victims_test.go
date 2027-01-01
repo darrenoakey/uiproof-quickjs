@@ -8,7 +8,7 @@ import (
 	"testing"
 	"weak"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // TestJITVictimsTotalOrder: what makeRoom reclaims is in one order however

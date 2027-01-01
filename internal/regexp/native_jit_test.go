@@ -14,8 +14,8 @@ import (
 	"unicode"
 	"unicode/utf16"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit"
-	"github.com/go-quickjs/go-quickjs/internal/ucd"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ucd"
 )
 
 // testHost is a host with room for any code.

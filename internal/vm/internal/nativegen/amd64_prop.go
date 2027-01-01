@@ -1,6 +1,6 @@
 package nativegen
 
-import . "github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
+import . "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
 
 // polyOwnStore finds the object's shape among the site's other shapes, as
 // setPropCached's walk of them does: an entry of its own writable slot goes

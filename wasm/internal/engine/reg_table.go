@@ -3,8 +3,8 @@ package engine
 import (
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/opcode"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/opcode"
 )
 
 // Register code's tables and the calls of a function a table or a

@@ -1,6 +1,6 @@
 package vm
 
-import "github.com/go-quickjs/go-quickjs/internal/bytecode"
+import "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 
 // BigInt64Array's and BigUint64Array's elements, out of line as
 // generic functions, which Go lays out after

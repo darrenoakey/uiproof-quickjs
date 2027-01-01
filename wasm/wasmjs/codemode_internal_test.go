@@ -6,10 +6,10 @@ import (
 	"math"
 	"testing"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
-	"github.com/go-quickjs/go-quickjs/internal/hostaccess"
-	"github.com/go-quickjs/go-quickjs/internal/vm"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/engine"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
+	"github.com/darrenoakey/uiproof-quickjs/internal/hostaccess"
+	"github.com/darrenoakey/uiproof-quickjs/internal/vm"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/engine"
 )
 
 // EachCodeMode runs f as a subtest for the interpreter and, where native

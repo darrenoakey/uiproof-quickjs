@@ -1,8 +1,8 @@
 package decoder
 
 import (
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
-	op "github.com/go-quickjs/go-quickjs/wasm/internal/opcode"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
+	op "github.com/darrenoakey/uiproof-quickjs/wasm/internal/opcode"
 )
 
 func (v *funcValidator) decodeNumeric() int {

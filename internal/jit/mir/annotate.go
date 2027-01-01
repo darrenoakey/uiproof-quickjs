@@ -3,7 +3,7 @@ package mir
 import (
 	"fmt"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/ssa"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ssa"
 )
 
 // Annotate has compiles record what each stretch of their code was emitted

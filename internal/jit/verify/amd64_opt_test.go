@@ -7,7 +7,7 @@ import (
 
 	"golang.org/x/arch/x86/x86asm"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
 )
 
 // The forms WebAssembly's optimizing tier adds (asm/amd64/opt.go), each

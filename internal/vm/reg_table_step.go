@@ -1,6 +1,6 @@
 package vm
 
-import "github.com/go-quickjs/go-quickjs/internal/bytecode"
+import "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 
 // The step-and-branches' handlers (docs/register-interpreter.md,
 // "Loop-kernel instructions"): a step of the counter R[A] and the

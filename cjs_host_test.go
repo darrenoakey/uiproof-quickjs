@@ -12,7 +12,7 @@ import (
 	"testing"
 	"testing/fstest"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // A host's CommonJS require, built on the public API alone, as an embedder

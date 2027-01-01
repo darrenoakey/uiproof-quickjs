@@ -5,7 +5,7 @@ package vm
 import (
 	"slices"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/abi"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/abi"
 )
 
 // The levels of the native calls past a run -- which an unwinding makes

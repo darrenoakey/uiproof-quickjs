@@ -12,7 +12,7 @@ import (
 	"slices"
 	"strconv"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/abi"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/abi"
 )
 
 // nativeRecord is what native compares of a line of v8bench's -jitcode.

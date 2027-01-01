@@ -9,7 +9,7 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/atomicwait"
+	"github.com/darrenoakey/uiproof-quickjs/internal/atomicwait"
 )
 
 // Shared memory.

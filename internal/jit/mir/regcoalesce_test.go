@@ -3,7 +3,7 @@ package mir
 import (
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/ssa"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ssa"
 )
 
 // Changing the first component removes its heavy edge to the second

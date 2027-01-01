@@ -3,7 +3,7 @@ package vm
 import (
 	"slices"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // Destructuring and parameter lists in the register form

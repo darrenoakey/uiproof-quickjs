@@ -20,15 +20,15 @@ func deps(t *testing.T, pkg, tags string) []string {
 	return strings.Fields(string(out))
 }
 
-const wasmEngine = "github.com/go-quickjs/go-quickjs/wasm/internal/engine"
+const wasmEngine = "github.com/darrenoakey/uiproof-quickjs/wasm/internal/engine"
 
 // TestEnginesApart pins that the JavaScript engine does not import the wasm
 // engine, nor the standard library the WebAssembly namespace: a host opts
 // in by installing it.
 func TestEnginesApart(t *testing.T) {
-	for _, pkg := range []string{"github.com/go-quickjs/go-quickjs", "github.com/go-quickjs/go-quickjs/stdlib"} {
+	for _, pkg := range []string{"github.com/darrenoakey/uiproof-quickjs", "github.com/darrenoakey/uiproof-quickjs/stdlib"} {
 		for _, dep := range deps(t, pkg, "quickjs_wasm") {
-			if strings.HasPrefix(dep, "github.com/go-quickjs/go-quickjs/wasm") {
+			if strings.HasPrefix(dep, "github.com/darrenoakey/uiproof-quickjs/wasm") {
 				t.Errorf("%s imports %s", pkg, dep)
 			}
 		}
@@ -47,12 +47,12 @@ func TestWasmBuildTag(t *testing.T) {
 		}
 		return false
 	}
-	for _, pkg := range []string{"github.com/go-quickjs/go-quickjs/wasm/wasmjs", "github.com/go-quickjs/go-quickjs/cmd/qjs"} {
+	for _, pkg := range []string{"github.com/darrenoakey/uiproof-quickjs/wasm/wasmjs", "github.com/darrenoakey/uiproof-quickjs/cmd/qjs"} {
 		if has(deps(t, pkg, ""), wasmEngine) {
 			t.Errorf("%s links the wasm engine without the quickjs_wasm tag", pkg)
 		}
 	}
-	if !has(deps(t, "github.com/go-quickjs/go-quickjs/cmd/qjs", "quickjs_wasm"), wasmEngine) {
+	if !has(deps(t, "github.com/darrenoakey/uiproof-quickjs/cmd/qjs", "quickjs_wasm"), wasmEngine) {
 		t.Error("qjs does not link the wasm engine with the quickjs_wasm tag")
 	}
 }

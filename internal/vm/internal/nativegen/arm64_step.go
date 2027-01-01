@@ -1,7 +1,7 @@
 package nativegen
 
 import (
-	. "github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
+	. "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
 )
 
 // stepJ is amd64's (amd64_step.go): R[A] += k committed, then the

@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"reflect"
 
-	"github.com/go-quickjs/go-quickjs/wasm/api"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/engine"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/api"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/engine"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 )
 
 // HostFunctionBuilder defines a function written in Go for wasm modules to

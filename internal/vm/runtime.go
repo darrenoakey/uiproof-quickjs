@@ -13,8 +13,8 @@ import (
 	intl "github.com/go-quickjs/go-intl"
 	"github.com/go-quickjs/go-intl/date"
 	"github.com/go-quickjs/go-intl/temporal"
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	"github.com/go-quickjs/go-quickjs/internal/regexp"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/regexp"
 )
 
 // Runtime holds all state for one JavaScript world: the intern table, the
@@ -490,6 +490,9 @@ type runtimeTail struct {
 	// (hostLeave): what its frames were in runs no more, though the depths
 	// say otherwise. releaseDue says ReleaseClosed was called before then.
 	left, releaseDue bool
+	// Only isolated realms require callback context selection; append it
+	// after existing state so no preexisting field offsets move.
+	afterEvaluateEnabled bool
 }
 
 // Realm is a set of intrinsics and the global object that goes with them.
@@ -819,6 +822,9 @@ type Realm struct {
 	// code reads often, and after the JIT's fields, so that an empty one
 	// adds no padding.
 	primProps [64]primEntry
+	// afterEvaluate gives this realm an explicitly drained microtask queue.
+	// Kept last: existing native interpreter field offsets do not move.
+	afterEvaluate bool
 }
 
 // intrinsics holds the built-in prototypes and constructors.

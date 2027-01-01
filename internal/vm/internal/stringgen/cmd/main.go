@@ -5,7 +5,7 @@ package main
 import (
 	"log"
 
-	"github.com/go-quickjs/go-quickjs/internal/vm/internal/stringgen"
+	"github.com/darrenoakey/uiproof-quickjs/internal/vm/internal/stringgen"
 )
 
 func main() {

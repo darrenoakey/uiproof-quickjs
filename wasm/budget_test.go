@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/go-quickjs/go-quickjs/wasm"
-	"github.com/go-quickjs/go-quickjs/wasm/api"
+	"github.com/darrenoakey/uiproof-quickjs/wasm"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/api"
 )
 
 // TestMemoryLimitInGlobalInit checks that a global's initializer that

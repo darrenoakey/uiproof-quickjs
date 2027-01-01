@@ -3,7 +3,7 @@
 package baseline
 
 import (
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // The amd64 compiler's shared routines and its ways into the handlers.

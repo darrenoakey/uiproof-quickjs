@@ -8,8 +8,8 @@ import (
 	"strconv"
 	"strings"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
-	"github.com/go-quickjs/go-quickjs/internal/vm"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
+	"github.com/darrenoakey/uiproof-quickjs/internal/vm"
 )
 
 // The protocol's methods, on the runtime's goroutine.

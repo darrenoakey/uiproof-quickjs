@@ -27,11 +27,11 @@ v8bench: prepack: quickjs: internal error: runtime error: invalid memory address
 goroutine 1 [running]:
 runtime/debug.Stack()
 	/go/src/runtime/debug/stack.go:26 +0x5e
-github.com/go-quickjs/go-quickjs.(*Runtime).guard(0x1e414e3e6480, 0x1e417f018520)
+github.com/darrenoakey/uiproof-quickjs.(*Runtime).guard(0x1e414e3e6480, 0x1e417f018520)
 	/src/quickjs.go:751 +0x73
-github.com/go-quickjs/go-quickjs/internal/vm.(*Runtime).nativeDrive(0x1e414e31e008, 0x1e416249dcb0)
+github.com/darrenoakey/uiproof-quickjs/internal/vm.(*Runtime).nativeDrive(0x1e414e31e008, 0x1e416249dcb0)
 	/src/internal/vm/native_run.go:227 +0xd5
-github.com/go-quickjs/go-quickjs/internal/vm.(*Runtime).jitRegRunLoop(...)
+github.com/darrenoakey/uiproof-quickjs/internal/vm.(*Runtime).jitRegRunLoop(...)
 	/src/internal/vm/jit_loopdrive.go:29
 `, exit, "v8bench: prepack: quickjs: internal error: runtime error: invalid memory address or nil pointer dereference",
 			[]string{"internal/vm.(*Runtime).nativeDrive", "internal/vm.(*Runtime).jitRegRunLoop"}, 0},

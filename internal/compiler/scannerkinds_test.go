@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	js "github.com/go-quickjs/go-quickjs/internal/ast"
+	js "github.com/darrenoakey/uiproof-quickjs/internal/ast"
 )
 
 // scannedNodes are the nodes of internal/ast a program's code is made of.

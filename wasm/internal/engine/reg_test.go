@@ -10,8 +10,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/wasm/internal/decoder"
-	"github.com/go-quickjs/go-quickjs/wasm/wat"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/decoder"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/wat"
 )
 
 // instantiateReg instantiates the module of src, its bodies compiled to

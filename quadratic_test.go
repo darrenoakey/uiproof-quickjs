@@ -6,7 +6,7 @@ import (
 	"runtime"
 	"testing"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // TestLinearBuilds pins that building a string a surrogate half at a time,

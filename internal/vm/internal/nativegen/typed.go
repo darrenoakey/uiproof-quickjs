@@ -1,6 +1,6 @@
 package nativegen
 
-import "github.com/go-quickjs/go-quickjs/internal/bytecode"
+import "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 
 // The typed dispatcher (the typed variant): the table typed register code
 // is decoded through (package vm's reg_typed.go). Its entries of the

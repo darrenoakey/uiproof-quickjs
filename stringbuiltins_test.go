@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs"
+	"github.com/darrenoakey/uiproof-quickjs"
 )
 
 // showJS writes a value as the cases below expect it: a string quoted, its

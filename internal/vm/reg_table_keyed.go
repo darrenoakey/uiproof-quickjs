@@ -1,6 +1,6 @@
 package vm
 
-import "github.com/go-quickjs/go-quickjs/internal/bytecode"
+import "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 
 // Keyed stores by their sites' caches: set_index's o[k] = v and
 // define_index's { [k]: v } -- a literal's computed key, a class's field --

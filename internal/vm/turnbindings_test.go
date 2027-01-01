@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/ast"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ast"
 )
 
 // TestTurnBindings runs testdata/turn_bindings.js: a closure of a block's

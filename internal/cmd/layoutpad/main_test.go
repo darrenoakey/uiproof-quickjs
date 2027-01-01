@@ -77,8 +77,8 @@ func TestIsModule(t *testing.T) {
 		gomod string
 		want  bool
 	}{
-		{"module github.com/go-quickjs/go-quickjs\n\ngo 1.25.0\n", true},
-		{"module github.com/go-quickjs/go-quickjs\r\n\r\ngo 1.25.0\r\n", true},
+		{"module github.com/darrenoakey/uiproof-quickjs\n\ngo 1.25.0\n", true},
+		{"module github.com/darrenoakey/uiproof-quickjs\r\n\r\ngo 1.25.0\r\n", true},
 		{"// comment\nmodule github.com/go-quickjs/go-intl\n", false},
 		{"go 1.25.0\n", false},
 	} {

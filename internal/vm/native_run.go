@@ -9,7 +9,7 @@ import (
 	"unsafe"
 	_ "unsafe" // linkname
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // The handlers' files, after the snapshot's (generate.go), before

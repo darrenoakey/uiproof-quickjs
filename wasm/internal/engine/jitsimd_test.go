@@ -13,11 +13,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/wasm/internal/decoder"
-	wjit "github.com/go-quickjs/go-quickjs/wasm/internal/jit"
-	wopt "github.com/go-quickjs/go-quickjs/wasm/internal/jit/opt"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/opcode"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/decoder"
+	wjit "github.com/darrenoakey/uiproof-quickjs/wasm/internal/jit"
+	wopt "github.com/darrenoakey/uiproof-quickjs/wasm/internal/jit/opt"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/opcode"
 )
 
 // simdFunc is a function of the SIMD test module: one instruction over its

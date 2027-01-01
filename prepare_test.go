@@ -5,7 +5,7 @@ import (
 	"sync"
 	"testing"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // A function's tables are made as it first runs (vm's regExtend), and so are

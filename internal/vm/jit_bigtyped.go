@@ -7,7 +7,7 @@ import (
 	"math"
 	"weak"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/abi"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/abi"
 )
 
 // BigInt64Arrays and BigUint64Arrays read natively: an element read that

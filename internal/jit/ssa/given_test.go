@@ -3,8 +3,8 @@ package ssa
 import (
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	jitcompile "github.com/go-quickjs/go-quickjs/internal/jit/compile"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	jitcompile "github.com/darrenoakey/uiproof-quickjs/internal/jit/compile"
 )
 
 // A callee with a loop is inlined only where its loop calls what it is

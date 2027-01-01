@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // TestNewArrayBuffer pins what each mode makes of a Go slice: a copy the

@@ -1,6 +1,6 @@
 package nativegen
 
-import . "github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
+import . "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
 
 // A function's name and length while it answers them itself, no properties
 // of its table (vm's funcData.propsMaterialized): the same for a function of

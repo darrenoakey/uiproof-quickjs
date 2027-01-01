@@ -47,10 +47,10 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	"github.com/go-quickjs/go-quickjs/internal/jit/crash"
-	"github.com/go-quickjs/go-quickjs/internal/jit/propread"
-	"github.com/go-quickjs/go-quickjs/internal/jit/zone"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/crash"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/propread"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/zone"
 )
 
 // Layout is what the code reads of package vm's private layout: offsets

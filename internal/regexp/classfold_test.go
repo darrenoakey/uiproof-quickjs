@@ -4,7 +4,7 @@ import (
 	"testing"
 	"unicode/utf16"
 
-	"github.com/go-quickjs/go-quickjs/internal/ucd"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ucd"
 )
 
 // TestClassSetFoldsOperands holds a v-mode class under the i flag to its

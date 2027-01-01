@@ -3,8 +3,8 @@ package quickjs
 import (
 	"errors"
 
-	"github.com/go-quickjs/go-quickjs/internal/sharedmem"
-	"github.com/go-quickjs/go-quickjs/internal/vm"
+	"github.com/darrenoakey/uiproof-quickjs/internal/sharedmem"
+	"github.com/darrenoakey/uiproof-quickjs/internal/vm"
 )
 
 // Agents share memory through sharedmem, which is filled in here.

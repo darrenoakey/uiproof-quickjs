@@ -3,7 +3,7 @@ package stdlib
 import (
 	"sort"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // NodeModules installs the modules a program written for node expects to find
@@ -18,6 +18,42 @@ import (
 func NodeModules(rt *quickjs.Runtime) error {
 	_, err := nodeModules(rt)
 	return err
+}
+
+// ByteBuffers installs only the existing in-process Buffer implementation,
+// its standard buffer module exports, and its global. It grants no file,
+// process, networking, timers or other host capability.
+func ByteBuffers(rt *quickjs.Runtime) error {
+	host := rt.NewObject()
+	if err := host.Set("inspect", func(r *quickjs.Runtime, v quickjs.Value) string { return Inspect(r, v) }); err != nil {
+		return err
+	}
+	if err := setBuffers(rt, host); err != nil {
+		return err
+	}
+	api, err := evalWithHost(rt, "<buffer>", nodeJS, host)
+	if err != nil {
+		return err
+	}
+	buffer, err := api.Get("buffer")
+	if err != nil {
+		return err
+	}
+	exports, err := moduleExports(buffer)
+	if err != nil {
+		return err
+	}
+	if err = rt.SetModuleValues("buffer", exports); err != nil {
+		return err
+	}
+	if err = rt.SetModuleValues("node:buffer", exports); err != nil {
+		return err
+	}
+	b, err := buffer.Get("Buffer")
+	if err != nil {
+		return err
+	}
+	return rt.Set("Buffer", b)
 }
 
 // nodeModules is NodeModules, returning the events module's EventEmitter,

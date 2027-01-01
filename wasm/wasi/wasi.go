@@ -59,10 +59,10 @@ import (
 	"encoding/binary"
 	"unicode/utf8"
 
-	"github.com/go-quickjs/go-quickjs/wasm"
-	"github.com/go-quickjs/go-quickjs/wasm/api"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/sysctx"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/sysfs"
+	"github.com/darrenoakey/uiproof-quickjs/wasm"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/api"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/sysctx"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/sysfs"
 )
 
 // ModuleName is the name modules import WASI preview 1 by.

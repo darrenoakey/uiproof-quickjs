@@ -1,16 +1,16 @@
 package vm
 
 import (
-	"github.com/go-quickjs/go-quickjs/internal/fdlibm"
+	"github.com/darrenoakey/uiproof-quickjs/internal/fdlibm"
 	"math"
 	"math/rand/v2"
 	"slices"
 	"strconv"
 	"strings"
 
-	"github.com/go-quickjs/go-quickjs/internal/jsnum"
-	"github.com/go-quickjs/go-quickjs/internal/ucd"
-	"github.com/go-quickjs/go-quickjs/internal/wtf8"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jsnum"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ucd"
+	"github.com/darrenoakey/uiproof-quickjs/internal/wtf8"
 )
 
 func nan() float64         { return math.NaN() }

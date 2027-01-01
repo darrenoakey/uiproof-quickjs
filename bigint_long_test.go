@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // TestLongBigIntOperationsAreInterruptible pins that a deadline stops a

@@ -14,11 +14,11 @@ import (
 	"testing/fstest"
 	"time"
 
-	"github.com/go-quickjs/go-quickjs/wasm"
-	"github.com/go-quickjs/go-quickjs/wasm/api"
-	"github.com/go-quickjs/go-quickjs/wasm/sys"
-	"github.com/go-quickjs/go-quickjs/wasm/wasi"
-	"github.com/go-quickjs/go-quickjs/wasm/wat"
+	"github.com/darrenoakey/uiproof-quickjs/wasm"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/api"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/sys"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/wasi"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/wat"
 )
 
 var le = binary.LittleEndian

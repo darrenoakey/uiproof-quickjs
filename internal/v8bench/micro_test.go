@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 func TestLeafMissMicrobenchmark(t *testing.T) {

@@ -36,7 +36,7 @@ var symbolsAllowed = map[string]string{
 // symbolsAllowed's may.
 func TestNoSymbolInAPackageVariable(t *testing.T) {
 	t.Parallel()
-	const module = "github.com/go-quickjs/go-quickjs"
+	const module = "github.com/darrenoakey/uiproof-quickjs"
 	found, allowed := map[string]bool{}, map[string]bool{}
 	for _, tags := range [][]string{nil, {"quickjs_jit", "quickjs_wasm"}} {
 		ctx := build.Default

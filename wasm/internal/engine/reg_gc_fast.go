@@ -3,8 +3,8 @@ package engine
 import (
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/wasm/internal/engine/internal/regdef"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/engine/internal/regdef"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 )
 
 // The GC operations whose operands are the instruction's own fields

@@ -1,6 +1,6 @@
 package jit
 
-import "github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
+import "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
 
 // rR holds R, the frame's reference slots, in a function that holds
 // references; the cache never hands it out there.

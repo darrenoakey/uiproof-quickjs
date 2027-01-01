@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // jsonDifferentialScript holds JSON.parse and JSON.stringify to the

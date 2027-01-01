@@ -72,9 +72,9 @@ const lockText = `# comment
 toolchain go1.0
 config linux/amd64 jit
 anchor A  0x00100 @0x401100 example.com/before.f
-anchor QQ 0x00200 @0x402200 github.com/go-quickjs/go-quickjs/internal/vm.mid[go.shape.struct {}]
-anchor D  0x00e00 @0x404e00 github.com/go-quickjs/go-quickjs/internal/vm.last
-anchor H  0x00a40 @0x405a40 github.com/go-quickjs/go-quickjs/internal/vm.regNativeHandlers.abi0
+anchor QQ 0x00200 @0x402200 github.com/darrenoakey/uiproof-quickjs/internal/vm.mid[go.shape.struct {}]
+anchor D  0x00e00 @0x404e00 github.com/darrenoakey/uiproof-quickjs/internal/vm.last
+anchor H  0x00a40 @0x405a40 github.com/darrenoakey/uiproof-quickjs/internal/vm.regNativeHandlers.abi0
 anchor DH 0x000 runtime.mheap_
 anchor DW 0x010 runtime.writeBarrier
 `
@@ -82,7 +82,7 @@ anchor DW 0x010 runtime.writeBarrier
 // placedBuild is nm's output of a build of lockText's anchors at placement
 // n, the pads' init 96 bytes, with each symbol of moved that many bytes on.
 func placedBuild(n int, moved map[string]int) string {
-	const vm = "github.com/go-quickjs/go-quickjs/internal/vm."
+	const vm = "github.com/darrenoakey/uiproof-quickjs/internal/vm."
 	var b strings.Builder
 	put := func(at int, kind, name string) {
 		fmt.Fprintf(&b, "%x %s %s\n", at+moved[strings.TrimPrefix(name, vm)], kind, name)

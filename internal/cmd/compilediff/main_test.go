@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 const script = "var g = 1;\nfunction sum(n) {\n  let s = `a\\n${n}`;\n  return () => s + g + 1.5;\n}\nsum(2);\n"

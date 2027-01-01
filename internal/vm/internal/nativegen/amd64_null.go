@@ -1,6 +1,6 @@
 package nativegen
 
-import . "github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
+import . "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
 
 // nullJump is arm64_null.go's test of the complete null or undefined tag.
 func (g *nativeGen) nullJump(yes, no Label) {

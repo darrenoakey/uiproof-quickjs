@@ -1,6 +1,6 @@
 package wasi
 
-import "github.com/go-quickjs/go-quickjs/wasm/internal/sysfs"
+import "github.com/darrenoakey/uiproof-quickjs/wasm/internal/sysfs"
 
 // The clock ids.
 const (

@@ -4,7 +4,7 @@ import (
 	"math"
 	"strings"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // Stack traces, as V8 has them.

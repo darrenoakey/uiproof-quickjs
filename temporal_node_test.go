@@ -14,7 +14,7 @@ import (
 	"testing"
 
 	intl "github.com/go-quickjs/go-intl"
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // TestTemporalMatchesNodeAcrossLocalesAndTimeZones compares every locale

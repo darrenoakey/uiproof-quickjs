@@ -7,7 +7,7 @@ import (
 	"time"
 	"weak"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // TestRegCallCachesReleasedAtTurnEnd: a call site's cache in a template

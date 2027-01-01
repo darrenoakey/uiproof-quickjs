@@ -7,7 +7,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 func BenchmarkJSONParse(b *testing.B) {

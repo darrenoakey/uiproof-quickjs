@@ -1,6 +1,6 @@
 package nativegen
 
-import . "github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
+import . "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
 
 // nullJump tests the complete tag, without materializing a second value.
 // Only loose equality can need document.all's stand-in handled by Go.

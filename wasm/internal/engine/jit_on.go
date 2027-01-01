@@ -15,11 +15,11 @@ import (
 	"unsafe"
 	"weak"
 
-	ijit "github.com/go-quickjs/go-quickjs/internal/jit"
-	wjit "github.com/go-quickjs/go-quickjs/wasm/internal/jit"
-	wopt "github.com/go-quickjs/go-quickjs/wasm/internal/jit/opt"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/opcode"
+	ijit "github.com/darrenoakey/uiproof-quickjs/internal/jit"
+	wjit "github.com/darrenoakey/uiproof-quickjs/wasm/internal/jit"
+	wopt "github.com/darrenoakey/uiproof-quickjs/wasm/internal/jit/opt"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/opcode"
 )
 
 const jitBuilt = true

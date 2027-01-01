@@ -11,7 +11,7 @@ import (
 	"time"
 	"weak"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // releasedStackChild marks TestClosedRuntimeLeavesNothing's process.

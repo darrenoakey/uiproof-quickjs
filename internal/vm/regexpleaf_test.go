@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // regexpLeafTestSrc calls RegExp.prototype's exec and test, native leaves

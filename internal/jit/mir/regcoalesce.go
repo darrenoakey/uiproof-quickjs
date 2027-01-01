@@ -3,7 +3,7 @@ package mir
 import (
 	"math/bits"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/ssa"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ssa"
 )
 
 // A registerEdge is one phi input in a register, its weight and, during

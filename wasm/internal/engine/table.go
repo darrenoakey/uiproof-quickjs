@@ -3,7 +3,7 @@ package engine
 import (
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 )
 
 // MaxTableSize is the engine's limit on a table's size, in elements.

@@ -5,8 +5,8 @@ package engine
 import (
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/wasm/internal/engine/internal/regdef"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/opcode"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/engine/internal/regdef"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/opcode"
 )
 
 // The SIMD operators of register code, their values in rSIMD's table

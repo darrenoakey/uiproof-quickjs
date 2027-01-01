@@ -1,6 +1,6 @@
 package propread
 
-import . "github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
+import . "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
 
 // arm64's registers, as the native handlers name them after amd64's: the
 // object, the key and a site's entry, scratch, and the context.

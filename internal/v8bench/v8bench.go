@@ -57,7 +57,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/go-quickjs/go-quickjs/internal/memstat"
+	"github.com/darrenoakey/uiproof-quickjs/internal/memstat"
 )
 
 // An Engine is what the suite runs on.

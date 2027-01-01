@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/go-quickjs/go-quickjs/internal/compiler"
-	"github.com/go-quickjs/go-quickjs/internal/parser"
+	"github.com/darrenoakey/uiproof-quickjs/internal/compiler"
+	"github.com/darrenoakey/uiproof-quickjs/internal/parser"
 )
 
 // A random program of appends, and of everything that could see a string

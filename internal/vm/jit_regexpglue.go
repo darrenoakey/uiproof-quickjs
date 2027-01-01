@@ -7,9 +7,9 @@ import (
 	"slices"
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/abi"
-	"github.com/go-quickjs/go-quickjs/internal/regexp"
-	"github.com/go-quickjs/go-quickjs/internal/vm/regexproutines"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/abi"
+	"github.com/darrenoakey/uiproof-quickjs/internal/regexp"
+	"github.com/darrenoakey/uiproof-quickjs/internal/vm/regexproutines"
 )
 
 // jitRegExpCapMax is the maximum number of capture slots (2*(GroupCount+1))

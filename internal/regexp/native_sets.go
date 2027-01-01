@@ -6,7 +6,7 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/go-quickjs/go-quickjs/internal/ucd"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ucd"
 )
 
 // The characters an instruction matches, for native code: runs of code

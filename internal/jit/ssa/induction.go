@@ -3,7 +3,7 @@ package ssa
 import (
 	"math"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/ir"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ir"
 )
 
 // inductionSteps makes a loop counter's step that cannot overflow an

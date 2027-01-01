@@ -2,7 +2,7 @@
 
 package jit
 
-import "github.com/go-quickjs/go-quickjs/wasm/internal/opcode"
+import "github.com/darrenoakey/uiproof-quickjs/wasm/internal/opcode"
 
 // Exceptions. throw and throw_ref exit to Go (ExitOp), which makes the
 // exception and throws it as the interpreter does, a Go panic. A try_table

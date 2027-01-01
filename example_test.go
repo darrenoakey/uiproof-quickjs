@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // One call with a result, whose conversion may run script too: an object's

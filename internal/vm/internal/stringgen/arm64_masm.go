@@ -1,6 +1,6 @@
 package stringgen
 
-import "github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
+import "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
 
 var arm64Regs = [numVregs]arm64.Reg{
 	rS:  arm64.X0,

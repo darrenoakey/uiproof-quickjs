@@ -7,11 +7,11 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/go-quickjs/go-quickjs/internal/cmd/wasmbench/internal/worker"
-	"github.com/go-quickjs/go-quickjs/wasm"
-	"github.com/go-quickjs/go-quickjs/wasm/api"
-	"github.com/go-quickjs/go-quickjs/wasm/sys"
-	"github.com/go-quickjs/go-quickjs/wasm/wasi"
+	"github.com/darrenoakey/uiproof-quickjs/internal/cmd/wasmbench/internal/worker"
+	"github.com/darrenoakey/uiproof-quickjs/wasm"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/api"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/sys"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/wasi"
 )
 
 // newEngine is go-quickjs's wasm runtime for a worker: "interp" runs

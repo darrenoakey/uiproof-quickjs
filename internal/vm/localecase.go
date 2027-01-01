@@ -4,7 +4,7 @@ import (
 	"strings"
 
 	intl "github.com/go-quickjs/go-intl"
-	"github.com/go-quickjs/go-quickjs/internal/wtf8"
+	"github.com/darrenoakey/uiproof-quickjs/internal/wtf8"
 )
 
 // Changing case is not the same in every language.

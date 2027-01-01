@@ -20,9 +20,9 @@ import (
 
 	_ "sync/atomic"
 
-	_ "github.com/go-quickjs/go-quickjs/internal/jsnum"
+	_ "github.com/darrenoakey/uiproof-quickjs/internal/jsnum"
 
-	_ "github.com/go-quickjs/go-quickjs/internal/fdlibm"
+	_ "github.com/darrenoakey/uiproof-quickjs/internal/fdlibm"
 
 	_ "math/rand/v2"
 
@@ -30,7 +30,7 @@ import (
 
 	_ "unicode"
 
-	_ "github.com/go-quickjs/go-quickjs/internal/wtf8"
+	_ "github.com/darrenoakey/uiproof-quickjs/internal/wtf8"
 
 	_ "encoding/base64"
 
@@ -38,9 +38,9 @@ import (
 
 	_ "math/bits"
 
-	_ "github.com/go-quickjs/go-quickjs/internal/bignum"
+	_ "github.com/darrenoakey/uiproof-quickjs/internal/bignum"
 
-	_ "github.com/go-quickjs/go-quickjs/internal/bytecode"
+	_ "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 
 	_ "encoding/binary"
 
@@ -58,7 +58,7 @@ import (
 
 	_ "unsafe"
 
-	_ "github.com/go-quickjs/go-quickjs/internal/jsonscan"
+	_ "github.com/darrenoakey/uiproof-quickjs/internal/jsonscan"
 
 	_ "hash/maphash"
 
@@ -68,7 +68,7 @@ import (
 
 	_ "errors"
 
-	_ "github.com/go-quickjs/go-quickjs/internal/regexp"
+	_ "github.com/darrenoakey/uiproof-quickjs/internal/regexp"
 
 	_ "unicode/utf16"
 
@@ -88,11 +88,11 @@ import (
 
 	_ "regexp"
 
-	_ "github.com/go-quickjs/go-quickjs/internal/sourcemap"
+	_ "github.com/darrenoakey/uiproof-quickjs/internal/sourcemap"
 
 	_ "os"
 
 	_ "maps"
 
-	_ "github.com/go-quickjs/go-quickjs/internal/allocsize"
+	_ "github.com/darrenoakey/uiproof-quickjs/internal/allocsize"
 )

@@ -6,7 +6,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // TestAsmJITStoreIntoAddress is TestAsmStoreIntoAddress in the JIT's tiers,

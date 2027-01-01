@@ -7,7 +7,7 @@ import (
 	"unsafe"
 	"weak"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // freshCodeRuns runs n scripts made by src, each compiled anew, as a host's

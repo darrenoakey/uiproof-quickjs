@@ -2,7 +2,7 @@
 
 package vm
 
-import "github.com/go-quickjs/go-quickjs/internal/bytecode"
+import "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 
 // jitRegTailExitSeen teaches cl's JIT entry e after a deep tail-call host exit
 // at rpc ran through regWhole (errTailCall or errRegRestart), recording via-leaf

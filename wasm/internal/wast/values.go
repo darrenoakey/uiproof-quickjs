@@ -3,7 +3,7 @@ package wast
 import (
 	"strconv"
 
-	"github.com/go-quickjs/go-quickjs/wasm/internal/text"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/text"
 )
 
 // ValueKind is the kind of a constant.

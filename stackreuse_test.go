@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // TestClosedRuntimeKeepsNoStack pins that a function kept from a runtime that

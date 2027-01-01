@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
-	"github.com/go-quickjs/go-quickjs/wasm/wasmjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/wasmjs"
 )
 
 // TestPromisingStackEndsOnClose pins that closing a runtime ends the

@@ -4,7 +4,7 @@ import (
 	"strings"
 
 	intl "github.com/go-quickjs/go-intl"
-	"github.com/go-quickjs/go-quickjs/internal/wtf8"
+	"github.com/darrenoakey/uiproof-quickjs/internal/wtf8"
 )
 
 // Unicode normalization, which String.prototype.normalize exposes and the

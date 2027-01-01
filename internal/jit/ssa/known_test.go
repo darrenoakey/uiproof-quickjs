@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	jitcompile "github.com/go-quickjs/go-quickjs/internal/jit/compile"
+	jitcompile "github.com/darrenoakey/uiproof-quickjs/internal/jit/compile"
 )
 
 // TestBranchKnown builds functions whose conditions are known, each form of

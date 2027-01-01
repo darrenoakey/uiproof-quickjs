@@ -5,7 +5,7 @@ package vm
 import (
 	"fmt"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // The verifier's build checks that the dead zone's marker (uninitialized)

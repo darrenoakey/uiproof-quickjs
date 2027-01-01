@@ -5,8 +5,8 @@ import (
 	"unicode/utf16"
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/regexp"
-	"github.com/go-quickjs/go-quickjs/internal/wtf8"
+	"github.com/darrenoakey/uiproof-quickjs/internal/regexp"
+	"github.com/darrenoakey/uiproof-quickjs/internal/wtf8"
 )
 
 // The observable protocol the RegExp symbol methods follow.

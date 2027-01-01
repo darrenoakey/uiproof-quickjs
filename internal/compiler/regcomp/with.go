@@ -1,8 +1,8 @@
 package regcomp
 
 import (
-	"github.com/go-quickjs/go-quickjs/internal/ast"
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ast"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // A name inside a with statement's body, or in a function with a direct

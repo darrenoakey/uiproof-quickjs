@@ -22,19 +22,19 @@ import (
 	"unsafe"
 	"weak"
 
-	"github.com/go-quickjs/go-quickjs/internal/hostaccess"
-	"github.com/go-quickjs/go-quickjs/internal/jit"
-	"github.com/go-quickjs/go-quickjs/internal/jit/abi"
-	"github.com/go-quickjs/go-quickjs/internal/jit/mir"
-	"github.com/go-quickjs/go-quickjs/internal/jit/ssa"
-	"github.com/go-quickjs/go-quickjs/internal/v8bench"
-	"github.com/go-quickjs/go-quickjs/internal/vm"
+	"github.com/darrenoakey/uiproof-quickjs/internal/hostaccess"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/abi"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/mir"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ssa"
+	"github.com/darrenoakey/uiproof-quickjs/internal/v8bench"
+	"github.com/darrenoakey/uiproof-quickjs/internal/vm"
 
 	// Imported after vm, in a group of its own: the linker lays out the
 	// packages linked before vm in the order they are first imported, and
 	// a benchmark tool's imports must not decide where the engine's
 	// packages -- jsnum, fdlibm, wtf8, go-intl's -- lie.
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // V8BENCH_JITPAD is where the JIT places its first code in its arena

@@ -1,6 +1,6 @@
 package opt
 
-import "github.com/go-quickjs/go-quickjs/wasm/internal/opcode"
+import "github.com/darrenoakey/uiproof-quickjs/wasm/internal/opcode"
 
 // The threads proposal's atomic instructions. The accesses are values of
 // their own (OpAtomicLoad ... OpAtomicCmpxchg), each an effect that stays

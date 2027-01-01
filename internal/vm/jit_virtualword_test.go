@@ -7,8 +7,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit"
-	"github.com/go-quickjs/go-quickjs/internal/jit/abi"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/abi"
 )
 
 // The package's tests' runtimes check, wherever Go makes the objects the

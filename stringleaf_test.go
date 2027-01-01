@@ -3,7 +3,7 @@ package quickjs_test
 import (
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs"
+	"github.com/darrenoakey/uiproof-quickjs"
 )
 
 // stringLeafSweep calls each of String's methods that the interpreter and

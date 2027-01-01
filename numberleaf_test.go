@@ -3,7 +3,7 @@ package quickjs_test
 import (
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs"
+	"github.com/darrenoakey/uiproof-quickjs"
 )
 
 // numberLeafSweep calls Number's functions the interpreter and the JIT call

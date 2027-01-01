@@ -3,7 +3,7 @@ package mir
 import (
 	"math/bits"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/ssa"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ssa"
 )
 
 // liveRange is an inclusive span [from, to] of linear positions where a

@@ -3,8 +3,8 @@ package nativegen
 import (
 	"fmt"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	. "github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	. "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
 )
 
 // nativeEmit makes amd64's handlers' code for variant v:

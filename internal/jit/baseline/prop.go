@@ -2,7 +2,7 @@
 
 package baseline
 
-import "github.com/go-quickjs/go-quickjs/internal/bytecode"
+import "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 
 // A read or a write of a property at a site that has given up its own
 // entries (megamorphic) probes what the instruction's handler probes --

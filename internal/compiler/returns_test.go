@@ -3,7 +3,7 @@ package compiler
 import (
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/parser"
+	"github.com/darrenoakey/uiproof-quickjs/internal/parser"
 )
 
 // TestReturnsReceiver pins which functions return only their this

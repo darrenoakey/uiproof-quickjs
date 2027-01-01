@@ -3,7 +3,7 @@ package wasm
 import (
 	"io/fs"
 
-	"github.com/go-quickjs/go-quickjs/wasm/internal/sysfs"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/sysfs"
 )
 
 // FSConfig says which file systems a module's system interfaces, such as

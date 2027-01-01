@@ -3,7 +3,7 @@ package jit
 import (
 	"math"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
 )
 
 // The bulk instructions on arm64 (bulk.go). A copy and a fill take X1, X2

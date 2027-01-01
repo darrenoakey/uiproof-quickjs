@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // The program TestSourceMaps runs: a TypeScript-like source compiled with

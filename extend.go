@@ -7,9 +7,9 @@ import (
 	"reflect"
 	"sort"
 
-	"github.com/go-quickjs/go-quickjs/internal/compiler"
-	"github.com/go-quickjs/go-quickjs/internal/parser"
-	"github.com/go-quickjs/go-quickjs/internal/vm"
+	"github.com/darrenoakey/uiproof-quickjs/internal/compiler"
+	"github.com/darrenoakey/uiproof-quickjs/internal/parser"
+	"github.com/darrenoakey/uiproof-quickjs/internal/vm"
 )
 
 // Extending the runtime.
@@ -616,4 +616,10 @@ func (r *Runtime) SetCanBlock(canBlock bool) {
 	if !r.closed {
 		vm.HostSetCanBlock(r.rt, canBlock)
 	}
+}
+
+// HasRunnableSharedJobs reports whether the ordinary host turn has runnable
+// microtasks. Private afterEvaluate queues require their explicit checkpoint.
+func (r *Runtime) HasRunnableSharedJobs() bool {
+	return !r.closed && r.rt.HasSharedJobs()
 }

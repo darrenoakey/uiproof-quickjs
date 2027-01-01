@@ -5,7 +5,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/regexp/internal/asciigen"
+	"github.com/darrenoakey/uiproof-quickjs/internal/regexp/internal/asciigen"
 )
 
 // TestASCIIMatcherGenerated pins that exec_ascii.go and exec_utf8.go are what

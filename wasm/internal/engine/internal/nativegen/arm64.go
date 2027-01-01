@@ -3,8 +3,8 @@ package main
 import (
 	"math"
 
-	. "github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
-	rd "github.com/go-quickjs/go-quickjs/wasm/internal/engine/internal/regdef"
+	. "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
+	rd "github.com/darrenoakey/uiproof-quickjs/wasm/internal/engine/internal/regdef"
 )
 
 // arm64's handlers are amd64's (amd64.go) in arm64's instructions: the

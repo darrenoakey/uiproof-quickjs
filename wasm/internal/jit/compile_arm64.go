@@ -1,8 +1,8 @@
 package jit
 
 import (
-	"github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 )
 
 // The front end's (compile.go's) names for arm64's assembler and

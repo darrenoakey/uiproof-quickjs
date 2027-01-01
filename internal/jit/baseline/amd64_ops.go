@@ -5,9 +5,9 @@ package baseline
 import (
 	"fmt"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	"github.com/go-quickjs/go-quickjs/internal/jit/propread"
-	"github.com/go-quickjs/go-quickjs/internal/jit/stringunit"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/propread"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/stringunit"
 )
 
 // The amd64 compiler's templates: each operation the compiler owns in

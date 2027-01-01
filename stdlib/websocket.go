@@ -14,8 +14,8 @@ import (
 	"sync"
 	"time"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
-	"github.com/go-quickjs/go-quickjs/internal/wsproto"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
+	"github.com/darrenoakey/uiproof-quickjs/internal/wsproto"
 )
 
 // WebSockets describes the sockets a runtime may open and accept.

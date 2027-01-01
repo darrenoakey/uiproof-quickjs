@@ -3,7 +3,7 @@
 package vm
 
 import (
-	"github.com/go-quickjs/go-quickjs/internal/jit/abi"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/abi"
 )
 
 // jitLiteralArrayRoom is the capacity pool's next arrays are made with, the

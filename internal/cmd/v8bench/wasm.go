@@ -3,8 +3,8 @@
 package main
 
 import (
-	quickjs "github.com/go-quickjs/go-quickjs"
-	"github.com/go-quickjs/go-quickjs/wasm/wasmjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/wasmjs"
 )
 
 // A build with the quickjs_wasm tag links the WebAssembly engine and

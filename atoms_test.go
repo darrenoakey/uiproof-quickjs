@@ -4,7 +4,7 @@ import (
 	"sync"
 	"testing"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // TestAtomsSharedAcrossRuntimes runs, in runtimes made at once, a script

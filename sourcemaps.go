@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/go-quickjs/go-quickjs/internal/sourcemap"
+	"github.com/darrenoakey/uiproof-quickjs/internal/sourcemap"
 )
 
 // SourceMapLoader reads the source map a script names with a

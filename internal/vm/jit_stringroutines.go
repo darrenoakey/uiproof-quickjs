@@ -5,8 +5,8 @@ package vm
 import (
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/abi"
-	"github.com/go-quickjs/go-quickjs/internal/vm/stringroutines"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/abi"
+	"github.com/darrenoakey/uiproof-quickjs/internal/vm/stringroutines"
 )
 
 // Size classes for pooled flat strings in jitStringScratch.strPools[0..5].

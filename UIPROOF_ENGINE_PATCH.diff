@@ -1,0 +1,2703 @@
+diff --git a/asyncwork.go b/asyncwork.go
+index 8f83268..d491458 100644
+--- a/asyncwork.go
++++ b/asyncwork.go
+@@ -117,7 +117,7 @@ var closedChan = func() chan struct{} {
+ //
+ // It is safe to receive from on any goroutine.
+ func (r *Runtime) Wake() <-chan struct{} {
+-	if r.closed || r.rt == nil || r.rt.HasPendingJobs() {
++	if r.closed || r.rt == nil || r.rt.HasSharedJobs() {
+ 		return closedChan
+ 	}
+ 	return r.rt.HostJobsReady()
+@@ -130,7 +130,7 @@ func (r *Runtime) Busy() bool {
+ 	if r.closed || r.rt == nil {
+ 		return false
+ 	}
+-	return r.rt.HostBusy() || r.rt.HasPendingJobs()
++	return r.rt.HostBusy() || r.rt.HasSharedJobs()
+ }
+ 
+ // RunJobsContext is RunJobs under ctx: the functions posted to AsyncWorks,
+diff --git a/coverage_observer_test.go b/coverage_observer_test.go
+new file mode 100644
+index 0000000..6bb37b4
+--- /dev/null
++++ b/coverage_observer_test.go
+@@ -0,0 +1,165 @@
++package quickjs_test
++
++import (
++	"strings"
++	"testing"
++
++	quickjs "github.com/go-quickjs/go-quickjs"
++)
++
++func TestNativeExecutionSpansFollowTakenSourceBranches(t *testing.T) {
++	rt := quickjs.New(quickjs.WithDebugger())
++	defer rt.Close()
++	const text = `function f(flag) {
++		if (flag) { return "α"; }
++		return "β";
++	}
++	f(true);`
++	var spans []quickjs.ExecutionSpan
++	if err := rt.SetExecutionObserver(func(e quickjs.ExecutionSpan) { spans = append(spans, e) }); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := rt.EvalFile("bound:f", text); err != nil {
++		t.Fatal(err)
++	}
++	var good, wrong bool
++	for _, e := range spans {
++		if e.Name != "bound:f" || e.Text != text || e.End == 0 {
++			continue
++		}
++		if e.Start < 0 || e.End <= e.Start || e.End > len(text) {
++			t.Fatalf("bad source interval: %+v", e)
++		}
++		fragment := strings.TrimSpace(text[e.Start:e.End])
++		if fragment == `return "α";` {
++			good = true
++		}
++		if fragment == `return "β";` {
++			wrong = true
++		}
++	}
++	if !good || wrong {
++		t.Fatalf("taken=%v untaken=%v (%d real events)", good, wrong, len(spans))
++	}
++	catalog, err := rt.ExecutionCatalog()
++	if err != nil {
++		t.Fatal(err)
++	}
++	found := false
++	for _, e := range catalog {
++		if e.Name == "bound:f" && e.End > e.Start && e.End <= len(text) &&
++			strings.TrimSpace(text[e.Start:e.End]) == `return "β";` {
++			found = true
++		}
++	}
++	if !found {
++		t.Fatal("untaken source statement missing from actual compiler catalog")
++	}
++}
++
++func TestNativeExecutionSpansRequireInstrumentation(t *testing.T) {
++	rt := quickjs.New()
++	defer rt.Close()
++	if err := rt.SetExecutionObserver(func(quickjs.ExecutionSpan) {}); err == nil {
++		t.Fatal("unenrolled runtime accepted coverage observer")
++	}
++}
++
++// Nested short-circuit and ternary edges remain distinct even where a
++// compiler walk records multiple spans at the same source position.
++func TestNativeCoverageRetainsNestedBranchRanges(t *testing.T) {
++	rt := quickjs.New(quickjs.WithDebugger())
++	defer rt.Close()
++	const text = `function f(a,b) { return a && (b ? 1 : 2); } f(true,false);`
++	var observed []quickjs.ExecutionSpan
++	if err := rt.SetExecutionObserver(func(e quickjs.ExecutionSpan) { observed = append(observed, e) }); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := rt.EvalFile("bound:nested", text); err != nil {
++		t.Fatal(err)
++	}
++	catalog, err := rt.ExecutionCatalog()
++	if err != nil {
++		t.Fatal(err)
++	}
++	has := func(events []quickjs.ExecutionSpan, fragment string) bool {
++		for _, e := range events {
++			if e.Name == "bound:nested" && e.Kind == "branch" && e.Start >= 0 && e.End > e.Start && e.End <= len(text) && strings.TrimSpace(text[e.Start:e.End]) == fragment {
++				return true
++			}
++		}
++		return false
++	}
++	// Producer V8 includes the question and colon tokens at branch edges.
++	if !has(catalog, "? 1") || !has(catalog, ": 2") || has(observed, "? 1") || !has(observed, ": 2") {
++		t.Fatalf("wrong native branch coverage: observed=%d, catalog=%d", len(observed), len(catalog))
++	}
++}
++
++// Actual repeated scripts retain identity until each script's coverage is
++// projected. Catalog slots are exact compiled markers, not source offsets.
++func TestNativeCoverageExactCompiledSlotIdentity(t *testing.T) {
++	rt := quickjs.New(quickjs.WithDebugger())
++	defer rt.Close()
++	const text = `(function f(flag) { if (flag) { return "a"; } return "b"; })(flag)`
++	type key struct{ script, function, slot int }
++	id := func(s quickjs.ExecutionSpan) key { return key{s.ScriptID, s.FunctionID, s.Slot} }
++	var observed []quickjs.ExecutionSpan
++	if err := rt.SetExecutionObserver(func(s quickjs.ExecutionSpan) { observed = append(observed, s) }); err != nil {
++		t.Fatal(err)
++	}
++	for _, flag := range []bool{true, false} {
++		if err := rt.Set("flag", flag); err != nil {
++			t.Fatal(err)
++		}
++		if _, err := rt.EvalFile("bound:repeated", text); err != nil {
++			t.Fatal(err)
++		}
++	}
++	catalog, err := rt.ExecutionCatalog()
++	if err != nil {
++		t.Fatal(err)
++	}
++	actual := map[key]quickjs.ExecutionSpan{}
++	scripts := map[int]bool{}
++	for _, s := range catalog {
++		if s.Name != "bound:repeated" {
++			continue
++		}
++		if s.ScriptID <= 0 || s.FunctionID <= 0 || s.Slot < 0 {
++			t.Fatal("missing exact slot identity")
++		}
++		if _, dup := actual[id(s)]; dup {
++			t.Fatal("duplicate actual compiled slot")
++		}
++		actual[id(s)] = s
++		scripts[s.ScriptID] = true
++	}
++	if len(scripts) != 2 {
++		t.Fatalf("expected two actual compiled scripts, got %d", len(scripts))
++	}
++	hits := map[key]bool{}
++	for _, s := range observed {
++		if s.Name != "bound:repeated" {
++			continue
++		}
++		if want, ok := actual[id(s)]; !ok || want != s {
++			t.Fatal("execution did not join its exact compiled slot")
++		}
++		hits[id(s)] = true
++	}
++	var a, b int
++	for k, s := range actual {
++		if s.Kind == "statement" && hits[k] && s.End > s.Start {
++			switch strings.TrimSpace(text[s.Start:s.End]) {
++			case `return "a";`:
++				a++
++			case `return "b";`:
++				b++
++			}
++		}
++	}
++	if a != 1 || b != 1 {
++		t.Fatalf("actual complementary returns a,b=%d,%d", a, b)
++	}
++}
+diff --git a/extend.go b/extend.go
+index 6409a03..cbc3d59 100644
+--- a/extend.go
++++ b/extend.go
+@@ -617,3 +617,9 @@ func (r *Runtime) SetCanBlock(canBlock bool) {
+ 		vm.HostSetCanBlock(r.rt, canBlock)
+ 	}
+ }
++
++// HasRunnableSharedJobs reports whether the ordinary host turn has runnable
++// microtasks. Private afterEvaluate queues require their explicit checkpoint.
++func (r *Runtime) HasRunnableSharedJobs() bool {
++	return !r.closed && r.rt.HasSharedJobs()
++}
+diff --git a/internal/ast/ast.go b/internal/ast/ast.go
+index 8822176..0ad1ad3 100644
+--- a/internal/ast/ast.go
++++ b/internal/ast/ast.go
+@@ -41,6 +41,9 @@ type Program struct {
+ 	// Comments are what the source's //# sourceURL= and
+ 	// //# sourceMappingURL= comments say, and nil when it has neither.
+ 	Comments *SourceComments
++	// SourceSpans optionally records exact parser-consumed byte ranges,
++	// for native execution coverage. It is absent in ordinary parsing.
++	SourceSpans map[Node]SourceSpan
+ }
+ 
+ // SourceComments are what a source's //# sourceURL= and
+@@ -50,6 +53,9 @@ type SourceComments struct {
+ 	SourceURL, SourceMapURL string
+ }
+ 
++// SourceSpan is a half-open interval in the unchanged source text.
++type SourceSpan struct{ Start, End int }
++
+ func (p *Program) Pos() int { return p.Start }
+ 
+ // ---------------------------------------------------------------------------
+@@ -457,15 +463,17 @@ type Spread struct {
+ 
+ // Yield is `yield` or `yield*`.
+ type Yield struct {
+-	Arg      Expr // nil for a bare `yield`
+-	Delegate bool
+-	Start    int
++	Continuation int  // exact producer-style position after a following semicolon
++	Arg          Expr // nil for a bare `yield`
++	Delegate     bool
++	Start        int
+ }
+ 
+ // Await is `await arg`.
+ type Await struct {
+-	Arg   Expr
+-	Start int
++	Continuation int // exact producer-style position after a following semicolon
++	Arg          Expr
++	Start        int
+ }
+ 
+ // ---------------------------------------------------------------------------
+@@ -661,12 +669,15 @@ type CatchClause struct {
+ 	Start int
+ }
+ 
++func (n *CatchClause) Pos() int { return n.Start }
++
+ // TryStmt is `try`/`catch`/`finally`.
+ type TryStmt struct {
+-	Block   []Stmt
+-	Catch   *CatchClause
+-	Finally []Stmt // nil if there is no finally block
+-	Start   int
++	Block                    []Stmt
++	Catch                    *CatchClause
++	Finally                  []Stmt // nil if there is no finally block
++	FinallyStart, FinallyEnd int    // exact finally source range
++	Start                    int
+ 	// Inline marks a try the compiler makes for a scope with using
+ 	// declarations: its block is the scope's own statements, already hoisted,
+ 	// and compiled in the scope rather than a new one.
+@@ -691,6 +702,8 @@ type SwitchCase struct {
+ 	Start int
+ }
+ 
++func (n *SwitchCase) Pos() int { return n.Start }
++
+ // SwitchStmt is `switch`.
+ type SwitchStmt struct {
+ 	Disc  Expr
+diff --git a/internal/bytecode/function.go b/internal/bytecode/function.go
+index a7d75aa..b9d5a67 100644
+--- a/internal/bytecode/function.go
++++ b/internal/bytecode/function.go
+@@ -238,6 +238,10 @@ const (
+ 
+ // FunctionDebug is a function's record for a debugger.
+ type FunctionDebug struct {
++	// Coverage includes exact parser ranges even for statically dropped
++	// branches. CoverageEntry is the one-based entry in this independent catalog.
++	Coverage      []CoverageRange
++	CoverageEntry uint32
+ 	// Statements are where the statements begin.
+ 	Statements []Statement
+ 	// State is the VM's own record of the function: which statements have
+@@ -247,6 +251,12 @@ type FunctionDebug struct {
+ 
+ // Statement is where a statement begins in code compiled for a debugger: a
+ // place it can stop, its register code's debug instruction of its index.
++// CoverageRange is an original parser- or function-proven source span.
++type CoverageRange struct {
++	Start, End int32
++	Kind       string
++}
++
+ type Statement struct {
+ 	// Pos is the byte offset in the script's text the statement starts at.
+ 	Pos int32
+diff --git a/internal/compiler/compiler.go b/internal/compiler/compiler.go
+index 4ace896..356fed8 100644
+--- a/internal/compiler/compiler.go
++++ b/internal/compiler/compiler.go
+@@ -42,6 +42,8 @@ func (e *Error) Error() string {
+ 
+ // Options configures a compilation.
+ type Options struct {
++	// sourceSpans is set from the parsed program, shared by nested walks.
++	sourceSpans map[ast.Node]ast.SourceSpan
+ 	// Source names the origin of the code in stack traces.
+ 	Source string
+ 	// LineOffset and ColumnOffset place the source within a larger file, for
+@@ -275,7 +277,10 @@ type compiler struct {
+ 	// traceName is the name V8's inferrer would hand the next function or
+ 	// class literal compiled (tracename.go), and traceIn the one the
+ 	// expression being compiled was handed.
+-	traceName, traceIn string
++	traceName, traceIn            string
++	coverageLast                  ast.Stmt
++	coverageDropped               int
++	coverageContinuationPositions map[int]bool
+ 	// noChain is an addition compileStringChain need not look at
+ 	// (plusChain).
+ 	noChain *ast.Binary
+@@ -460,6 +465,7 @@ type compiler struct {
+ 
+ // Compile compiles a parsed program into a top-level function.
+ func Compile(prog *ast.Program, opts Options) (fn *bytecode.Function, err error) {
++	opts.sourceSpans = prog.SourceSpans
+ 	c := newCompiler(nil, opts)
+ 	c.script.Comments = (*bytecode.SourceComments)(prog.Comments)
+ 	c.fn.Name = "<main>"
+@@ -638,6 +644,7 @@ func (c *compiler) finish() {
+ 		c.settleParamCaptures(facts)
+ 	}
+ 	if c.opts.Debug {
++		c.finishCoverageEntry()
+ 		c.finishDebugScopes()
+ 	}
+ }
+diff --git a/internal/compiler/debug.go b/internal/compiler/debug.go
+index eabb8e0..4f2e5c1 100644
+--- a/internal/compiler/debug.go
++++ b/internal/compiler/debug.go
+@@ -1,6 +1,7 @@
+ package compiler
+ 
+ import (
++	"math"
+ 	"slices"
+ 
+ 	"github.com/go-quickjs/go-quickjs/internal/ast"
+@@ -28,7 +29,10 @@ import (
+ func (c *compiler) debugStatement(s ast.Stmt) {
+ 	var debugger uint32
+ 	switch n := s.(type) {
+-	case *ast.FuncDecl, *ast.BlockStmt, *ast.EmptyStmt, *ast.LabeledStmt,
++	case *ast.BlockStmt, *ast.EmptyStmt:
++		c.recordCoverage(s, "statement-block")
++		return
++	case *ast.FuncDecl, *ast.LabeledStmt,
+ 		*ast.InstallPrivateMethods, *ast.FieldInit, *ast.ImportDecl, *ast.ExportDecl:
+ 		// Nothing runs where these are written: a function declaration is
+ 		// hoisted, a block or a label is the statements inside it, and an
+@@ -42,7 +46,7 @@ func (c *compiler) debugStatement(s ast.Stmt) {
+ 	case *ast.DebuggerStmt:
+ 		debugger = 1
+ 	}
+-	c.debugMark(s.Pos(), debugger)
++	c.debugMarkNode(s, debugger)
+ }
+ 
+ // debugExpr is a place a debugger can stop that is not a statement: a
+@@ -50,7 +54,7 @@ func (c *compiler) debugStatement(s ast.Stmt) {
+ // each time round.
+ func (c *compiler) debugExpr(e ast.Expr) {
+ 	if c.opts.Debug && e != nil {
+-		c.debugMark(e.Pos(), 0)
++		c.debugMarkNode(e, 0)
+ 	}
+ }
+ 
+@@ -62,6 +66,267 @@ func (c *compiler) debugAt(pos int) {
+ 	}
+ }
+ 
++// coverageMark records an actual branch range independently of ordinary
++// debugger positions; several nodes with the same start can retain markers.
++func (c *compiler) coverageMark(node ast.Node) {
++	kind := "branch"
++	if c.coverageDropped > 0 {
++		kind = "branch-raw"
++	}
++	c.recordCoverage(node, kind)
++}
++
++// coverageContinuation is an actual control-flow successor counter. The
++// position-only range is projected with the producer's open-ended rule;
++// unlike an unavailable span, its exact endpoint deliberately equals start.
++// V8 source-range visitor removes the actual last statement of a
++// source-mapped list, omitting empty statements and label wrappers. Lexical
++// loops and switches with case-block bindings become synthetic unmapped
++// blocks; their inner source statement therefore keeps its continuation.
++func coverageMappedLast(body []ast.Stmt) ast.Stmt {
++	for i := len(body) - 1; i >= 0; i-- {
++		s := body[i]
++		if _, empty := s.(*ast.EmptyStmt); empty {
++			continue
++		}
++		for {
++			label, ok := s.(*ast.LabeledStmt)
++			if !ok {
++				break
++			}
++			s = label.Body
++		}
++		if _, empty := s.(*ast.EmptyStmt); empty {
++			continue
++		}
++		if coverageSyntheticWrapper(s) {
++			return nil
++		}
++		return s
++	}
++	return nil
++}
++
++func coverageLexicalBindings(node ast.Node) bool {
++	switch n := node.(type) {
++	case *ast.VarDecl:
++		if n.Kind == ast.DeclVar {
++			return false
++		}
++		for _, d := range n.Decls {
++			if len(appendPatternNames(nil, d.Target)) > 0 {
++				return true
++			}
++		}
++	case *ast.ClassDecl:
++		return n.Class.Name != nil
++	case *ast.FuncDecl:
++		return n.Fn.Name != nil
++	}
++	return false
++}
++
++func coverageSyntheticWrapper(s ast.Stmt) bool {
++	switch n := s.(type) {
++	case *ast.ForStmt:
++		return coverageLexicalBindings(n.Init)
++	case *ast.ForInStmt:
++		return coverageLexicalBindings(n.Left)
++	case *ast.ForOfStmt:
++		return coverageLexicalBindings(n.Left)
++	case *ast.SwitchStmt:
++		for _, clause := range n.Cases {
++			for _, statement := range clause.Body {
++				if coverageLexicalBindings(statement) {
++					return true
++				}
++			}
++		}
++	}
++	return false
++}
++
++func coverageStaticNullForIn(n *ast.ForInStmt) bool {
++	_, isNull := n.Right.(*ast.NullLit)
++	return isNull
++}
++
++func (c *compiler) coverageContinuation(node ast.Stmt) {
++	if n, ok := node.(*ast.ForInStmt); ok && coverageStaticNullForIn(n) {
++		return
++	}
++	if !c.opts.Debug || c.opts.sourceSpans == nil || c.coverageDropped > 0 {
++		return
++	}
++	switch node.(type) {
++	case *ast.IfStmt, *ast.WhileStmt, *ast.DoWhileStmt, *ast.ForStmt, *ast.ForInStmt, *ast.ForOfStmt, *ast.TryStmt, *ast.SwitchStmt, *ast.BlockStmt, *ast.ReturnStmt, *ast.ThrowStmt, *ast.BreakStmt, *ast.ContinueStmt:
++	default:
++		return
++	}
++	span, ok := c.opts.sourceSpans[node]
++	if loop, yes := node.(*ast.DoWhileStmt); yes {
++		if body, found := c.opts.sourceSpans[loop.Body]; found {
++			span.End = body.End
++		}
++	}
++	if !ok || span.End <= span.Start {
++		return
++	}
++	c.coveragePosition(node, span.End, node == c.coverageLast)
++}
++
++func (c *compiler) coverageSuspend(node ast.Node, pos int) { c.coveragePosition(node, pos, false) }
++
++func (c *compiler) coveragePosition(node ast.Node, pos int, suppress bool) {
++	if !c.opts.Debug || c.opts.sourceSpans == nil || c.coverageDropped > 0 || pos <= node.Pos() {
++		return
++	}
++	if c.coverageContinuationPositions == nil {
++		c.coverageContinuationPositions = map[int]bool{}
++	}
++	// Producer source-range visitor reserves an outermost position before
++	// walking children, even if last-statement suppression later removes
++	// the outer counter. An inner block must not recreate that singleton.
++	if c.coverageContinuationPositions[pos] {
++		return
++	}
++	c.coverageContinuationPositions[pos] = true
++	if suppress {
++		return
++	}
++	d := c.fn.Debug
++	d.Coverage = append(d.Coverage, bytecode.CoverageRange{Start: int32(pos), End: int32(pos), Kind: "continuation"})
++	c.reg.NoteCoverage(node, uint32(len(d.Coverage)-1))
++}
++func (c *compiler) coverageFinally(n *ast.TryStmt) {
++	if !c.opts.Debug || c.opts.sourceSpans == nil || c.coverageDropped > 0 || n.FinallyEnd <= n.FinallyStart {
++		return
++	}
++	d := c.fn.Debug
++	d.Coverage = append(d.Coverage, bytecode.CoverageRange{Start: int32(n.FinallyStart), End: int32(n.FinallyEnd), Kind: "finally"})
++	c.reg.NoteCoverage(n, uint32(len(d.Coverage)-1))
++	if n.Catch != nil {
++		if span, ok := c.opts.sourceSpans[n.Catch]; ok {
++			c.coveragePosition(n.Catch, span.End, false)
++		}
++	}
++}
++
++// V8 v24.24.0 switch table flags are six unique Smi cases and
++// spread < 3*number_of_clauses. Its actual pinned x64 producer is built
++// without pointer compression/31-bit Smis, so signed int32 values qualify.
++// The selection is coverage-only: native switch execution is unchanged.
++func coverageSwitchDuplicates(n *ast.SwitchStmt) map[int]bool {
++	first := map[int64]int{}
++	var low, high int64
++	for i, clause := range n.Cases {
++		if clause.Test == nil {
++			continue
++		}
++		value, literal, smi := coverageSwitchLiteral(clause.Test)
++		if !literal {
++			break
++		}
++		if !smi {
++			continue
++		}
++		if _, ok := first[value]; ok {
++			continue
++		}
++		if len(first) == 0 {
++			low, high = value, value
++		} else {
++			low = min(low, value)
++			high = max(high, value)
++		}
++		first[value] = i
++	}
++	if len(first) < 6 || high-low+1 > math.MaxInt32 || high-low+1 >= 3*int64(len(n.Cases)) {
++		return nil
++	}
++	duplicates := map[int]bool{}
++	for i, clause := range n.Cases {
++		if clause.Test == nil {
++			continue
++		}
++		value, _, smi := coverageSwitchLiteral(clause.Test)
++		if firstIndex, ok := first[value]; smi && ok && i != firstIndex {
++			duplicates[i] = true
++		}
++	}
++	return duplicates
++}
++func coverageSwitchLiteral(e ast.Expr) (value int64, literal, smi bool) {
++	var number float64
++	switch n := e.(type) {
++	case *ast.NumberLit:
++		number = n.Value
++	case *ast.Unary:
++		v, ok := n.Operand.(*ast.NumberLit)
++		if !ok || n.Op != ast.OpSub {
++			return 0, false, false
++		}
++		number = -v.Value
++	case *ast.StringLit, *ast.BoolLit, *ast.NullLit, *ast.BigIntLit:
++		return 0, true, false
++	default:
++		return 0, false, false
++	}
++	if math.IsNaN(number) || math.IsInf(number, 0) || number < math.MinInt32 || number > math.MaxInt32 || math.Trunc(number) != number {
++		return 0, true, false
++	}
++	return int64(number), true, true
++}
++
++// coverageStatementBranches marks the actual bodies on the V8 block
++// coverage paths, separately from raw native statement observations.
++func (c *compiler) coverageStatementBranches(s ast.Stmt) {
++	if !c.opts.Debug || c.coverageDropped > 0 {
++		return
++	}
++	switch n := s.(type) {
++	case *ast.IfStmt:
++		c.coverageMark(n.Cons)
++		if n.Alt != nil {
++			c.coverageMark(n.Alt)
++		}
++	case *ast.WhileStmt:
++		c.coverageMark(n.Body)
++	case *ast.DoWhileStmt:
++		c.coverageMark(n.Body)
++	case *ast.ForStmt:
++		c.coverageMark(n.Body)
++	case *ast.ForInStmt:
++		if !coverageStaticNullForIn(n) {
++			c.coverageMark(n.Body)
++		}
++	case *ast.ForOfStmt:
++		c.coverageMark(n.Body)
++	}
++}
++
++// debugMarkNode preserves the original debugger location, and separately
++// records the parser's actual source range for the interpreter coverage edge.
++func (c *compiler) debugMarkNode(node ast.Node, debugger uint32) {
++	c.debugMark(node.Pos(), debugger)
++	c.recordCoverage(node, "statement")
++}
++
++func (c *compiler) recordCoverage(node ast.Node, kind string) {
++	if !c.opts.Debug || c.opts.sourceSpans == nil {
++		return
++	}
++	span, ok := c.opts.sourceSpans[node]
++	if !ok {
++		span.Start = node.Pos()
++	}
++	d := c.fn.Debug
++	d.Coverage = append(d.Coverage, bytecode.CoverageRange{
++		Start: int32(span.Start), End: int32(span.End), Kind: kind,
++	})
++	c.reg.NoteCoverage(node, uint32(len(d.Coverage)-1))
++}
++
+ // debugMark records a place at pos a debugger can stop, a statement the
+ // register code has a debug instruction of.
+ func (c *compiler) debugMark(pos int, debugger uint32) {
+@@ -133,3 +398,22 @@ func (c *compiler) finishDebugScopes() {
+ 		})
+ 	}
+ }
++
++// finishCoverageEntry records a real function entry instruction, including
++// empty functions, so the catalog never infers execution merely from load
++// or compilation. The register generator emits it after RGenEntry.
++func (c *compiler) finishCoverageEntry() {
++	d := c.fn.Debug
++	if d == nil || c.opts.sourceSpans == nil {
++		return
++	}
++	start, end := int(c.fn.Start), int(c.fn.Start)+len(c.fn.Text)
++	if c.fn.TopLevel {
++		start, end = 0, len(c.opts.Text)
++	}
++	if end <= start {
++		end = 0
++	}
++	d.Coverage = append(d.Coverage, bytecode.CoverageRange{Start: int32(start), End: int32(end), Kind: "function"})
++	d.CoverageEntry = uint32(len(d.Coverage))
++}
+diff --git a/internal/compiler/expr.go b/internal/compiler/expr.go
+index 25a4c18..2d9da43 100644
+--- a/internal/compiler/expr.go
++++ b/internal/compiler/expr.go
+@@ -57,11 +57,13 @@ func (c *compiler) compileExprForEffect(e ast.Expr) {
+ 		if n.Op != ast.OpNullish {
+ 			if c.ownedAppend(n.Right) {
+ 				c.compileExpr(n.Left)
++				c.coverageMark(n.Right)
+ 				c.compileOwnedAppend(n.Right.(*ast.Assign))
+ 				return
+ 			}
+ 			if operand := c.localAppend(n.Right); operand != nil {
+ 				c.compileExpr(n.Left)
++				c.coverageMark(n.Right)
+ 				c.compileLocalAppend(n.Right.(*ast.Assign), operand)
+ 				return
+ 			}
+@@ -128,6 +130,7 @@ func (c *compiler) compileTest(test ast.Expr) {
+ 	case *ast.Logical:
+ 		if n.Op == ast.OpAnd || n.Op == ast.OpOr {
+ 			c.compileTest(n.Left)
++			c.coverageMark(n.Right)
+ 			c.compileTest(n.Right)
+ 			return
+ 		}
+@@ -282,9 +285,11 @@ func (c *compiler) compileExprNamed(e ast.Expr, name string) {
+ 		c.compileChain(n, false)
+ 
+ 	case *ast.Yield:
++		c.coverageSuspend(n, n.Continuation)
+ 		c.compileYield(n)
+ 
+ 	case *ast.Await:
++		c.coverageSuspend(n, n.Continuation)
+ 		c.compileExpr(n.Arg)
+ 		c.emitAwait(n.Start)
+ 
+@@ -1015,6 +1020,7 @@ func (c *compiler) compileLogical(n *ast.Logical) {
+ 	c.traceName = trace
+ 	c.compileExpr(n.Left)
+ 	c.traceName = trace
++	c.coverageMark(n.Right)
+ 	c.compileExpr(n.Right)
+ }
+ 
+@@ -1022,8 +1028,10 @@ func (c *compiler) compileConditional(n *ast.Conditional) {
+ 	trace := c.traceIn
+ 	c.compileTest(n.Test)
+ 	c.traceName = trace
++	c.coverageMark(n.Cons)
+ 	c.compileExpr(n.Cons)
+ 	c.traceName = trace
++	c.coverageMark(n.Alt)
+ 	c.compileExpr(n.Alt)
+ }
+ 
+@@ -1318,6 +1326,9 @@ func (c *compiler) compileDeleteChain(n *ast.Unary, m *ast.Member) {
+ 		return
+ 	}
+ 	c.compileChainLink(m.Object)
++	if m.Optional {
++		c.coverageMark(m)
++	}
+ 	c.compileMemberKey(m)
+ }
+ 
+@@ -1334,6 +1345,9 @@ func (c *compiler) compileChainLinkThis(e ast.Expr) {
+ 		return
+ 	}
+ 	c.compileChainLink(m.Object)
++	if m.Optional {
++		c.coverageMark(m)
++	}
+ 	switch {
+ 	case m.Computed:
+ 		c.compileExpr(m.Property)
+@@ -1355,6 +1369,9 @@ func (c *compiler) compileChainLink(e ast.Expr) {
+ 			return
+ 		}
+ 		c.compileChainLink(n.Object)
++		if n.Optional {
++			c.coverageMark(n)
++		}
+ 		switch {
+ 		case n.Computed:
+ 			c.compileExpr(n.Property)
+@@ -1368,6 +1385,9 @@ func (c *compiler) compileChainLink(e ast.Expr) {
+ 		}
+ 
+ 	case *ast.Call:
++		if n.Optional {
++			c.coverageMark(n)
++		}
+ 		if _, isSuper := n.Callee.(*ast.Super); isSuper {
+ 			// `super()?.x`: the call is the base the chain reads from, and a
+ 			// super call is never itself optional.
+@@ -1395,6 +1415,9 @@ func (c *compiler) compileChainLink(e ast.Expr) {
+ 				return
+ 			}
+ 			c.compileChainLink(m.Object)
++			if m.Optional {
++				c.coverageMark(m)
++			}
+ 			switch {
+ 			case m.Computed:
+ 				c.compileExpr(m.Property)
+diff --git a/internal/compiler/regcomp/compile.go b/internal/compiler/regcomp/compile.go
+index 08551bc..1ea1688 100644
+--- a/internal/compiler/regcomp/compile.go
++++ b/internal/compiler/regcomp/compile.go
+@@ -661,9 +661,11 @@ type gen struct {
+ }
+ 
+ type loop struct {
+-	label     labelSet
+-	brk, cont *mark
+-	isLoop    bool
++	label         labelSet
++	brk, cont     *mark
++	isLoop        bool
++	coverageForOf ast.Node
++	afterCoverage *mark
+ 	// named says the statement is a labelled one that is no loop or
+ 	// switch: only a break naming it leaves it.
+ 	named bool
+@@ -1430,6 +1432,9 @@ func (g *gen) body() {
+ 		// A resumption goes on from here where the frame was suspended.
+ 		g.emit(bytecode.MakeR(bytecode.RGenEntry, 0, 0, 0, 0))
+ 	}
++	if g.fn.Debug != nil && g.fn.Debug.CoverageEntry != 0 {
++		g.aux(g.cold(bytecode.RDebug, 0, 2, 0), g.fn.Debug.CoverageEntry-1)
++	}
+ 	if g.nfar > 0 {
+ 		// The far bindings start undefined, as the near ones the call
+ 		// makes (Inits).
+@@ -1669,6 +1674,7 @@ func (g *gen) switchStmt(n *ast.SwitchStmt, label labelSet) {
+ 	}
+ 	for i, c := range n.Cases {
+ 		g.bind(bodies[i])
++		g.coverageMark(&n.Cases[i])
+ 		g.list(c.Body)
+ 		if g.err != "" {
+ 			return
+@@ -1920,10 +1926,16 @@ func (g *gen) stmt(s ast.Stmt) {
+ 		// always leaves the list, which a block's or an if's compile
+ 		// sets.
+ 		g.leaves = fold.Leaves(s, g.leaves)
++		_, forIn := s.(*ast.ForInStmt)
++		_, forOf := s.(*ast.ForOfStmt)
++		if !g.leaves && !forIn && !forOf {
++			g.coverageEnd(s)
++		}
+ 	}()
+ 	label := g.label
+ 	g.label = nil
+ 	g.debugMark(s.Pos())
++	g.coverageMark(s)
+ 	switch n := s.(type) {
+ 	case *ast.ExprStmt:
+ 		g.exprStmt(n.X)
+@@ -2018,6 +2030,7 @@ func (g *gen) stmt(s ast.Stmt) {
+ 		g.stmt(n.Body)
+ 		g.bind(test)
+ 		g.debugMark(n.Test.Pos())
++		g.coverageMark(n.Test)
+ 		g.cond(n.Test, true, body)
+ 		g.bind(l.brk)
+ 		g.popLoop()
+@@ -2029,6 +2042,7 @@ func (g *gen) stmt(s ast.Stmt) {
+ 		g.stmt(n.Body)
+ 		g.bind(l.cont)
+ 		g.debugMark(n.Test.Pos())
++		g.coverageMark(n.Test)
+ 		g.cond(n.Test, true, body)
+ 		g.bind(l.brk)
+ 		g.popLoop()
+@@ -2038,7 +2052,11 @@ func (g *gen) stmt(s ast.Stmt) {
+ 			g.fail("a break without its target")
+ 			return
+ 		}
+-		g.leave(g.protsOutside(l, false), func() { g.jump(bytecode.MakeR(bytecode.RJmp, 0, 0, 0, 0), l.brk, false) })
++		target := l.brk
++		if l.afterCoverage != nil {
++			target = l.afterCoverage
++		}
++		g.leaveWithCoverage(g.protsOutside(l, false), func() { g.jump(bytecode.MakeR(bytecode.RJmp, 0, 0, 0, 0), target, false) }, l)
+ 	case *ast.ContinueStmt:
+ 		l := g.findLoop(n.Label, true)
+ 		if l == nil {
+@@ -2069,10 +2087,10 @@ func (g *gen) stmt(s ast.Stmt) {
+ 		g.withStmt(n)
+ 	case *ast.ForOfStmt:
+ 		g.resetCompletion()
+-		g.forOfStmt(n.Left, n.Right, n.Body, n.Await, false, label, n.Start)
++		g.forOfStmt(n.Left, n.Right, n.Body, n.Await, false, label, n.Start, n)
+ 	case *ast.ForInStmt:
+ 		g.resetCompletion()
+-		g.forOfStmt(n.Left, n.Right, n.Body, false, true, label, n.Start)
++		g.forOfStmt(n.Left, n.Right, n.Body, false, true, label, n.Start, n)
+ 	case *ast.ClassDecl:
+ 		g.storeIdent(n.Class.Name, n.Class, false)
+ 	case *ast.FieldInit:
+@@ -2112,9 +2130,11 @@ func (g *gen) ret(e ast.Expr) {
+ 		els := g.newMark()
+ 		g.cond(c.Test, false, els)
+ 		mark := g.top
++		g.coverageMark(c.Cons)
+ 		g.ret(c.Cons)
+ 		g.top = mark
+ 		g.bind(els)
++		g.coverageMark(c.Alt)
+ 		g.ret(c.Alt)
+ 		return
+ 	}
+@@ -2223,6 +2243,7 @@ func (g *gen) forLoop(n *ast.ForStmt, label labelSet) {
+ 	if n.Update != nil {
+ 		mark := g.top
+ 		g.debugMark(n.Update.Pos())
++		g.coverageMark(n.Update)
+ 		g.discard(n.Update)
+ 		g.top = mark
+ 	}
+@@ -2230,6 +2251,7 @@ func (g *gen) forLoop(n *ast.ForStmt, label labelSet) {
+ 	if n.Test != nil {
+ 		mark := g.top
+ 		g.debugMark(n.Test.Pos())
++		g.coverageMark(n.Test)
+ 		g.cond(n.Test, true, body)
+ 		g.top = mark
+ 	} else {
+@@ -2365,6 +2387,7 @@ func (g *gen) discard(e ast.Expr) {
+ 		if a, ok := n.Right.(*ast.Assign); ok && n.Op != ast.OpNullish && g.rec.AppendOf(a) != nil {
+ 			skip := g.newMark()
+ 			g.cond(n.Left, n.Op == ast.OpOr, skip)
++			g.coverageMark(n.Right)
+ 			g.discard(a)
+ 			g.bind(skip)
+ 			return
+@@ -2726,9 +2749,11 @@ func (g *gen) expr(e ast.Expr, dst int) int {
+ 		d := g.dest(dst)
+ 		els, end := g.newMark(), g.newMark()
+ 		g.cond(n.Test, false, els)
++		g.coverageMark(n.Cons)
+ 		g.into(n.Cons, d)
+ 		g.jump(bytecode.MakeR(bytecode.RJmp, 0, 0, 0, 0), end, false)
+ 		g.bind(els)
++		g.coverageMark(n.Alt)
+ 		g.into(n.Alt, d)
+ 		g.bind(end)
+ 		return d
+@@ -3228,6 +3253,7 @@ func (g *gen) logical(n *ast.Logical, dst int) int {
+ 	case ast.OpOr:
+ 		g.jump(bytecode.MakeR(bytecode.RJmpT, 0, r16(d), 0, 0), end, false)
+ 	}
++	g.coverageMark(n.Right)
+ 	g.into(n.Right, d)
+ 	g.bind(end)
+ 	return d
+@@ -3341,7 +3367,7 @@ func (g *gen) deleteMember(n *ast.Unary, m *ast.Member, dst int) int {
+ 	if m.Optional {
+ 		mm := *m
+ 		mm.Optional = false
+-		mm.Object = g.optionalLink(m.Object)
++		mm.Object = g.optionalLink(m.Object, m)
+ 		m = &mm
+ 	}
+ 	if _, isSuper := m.Object.(*ast.Super); isSuper {
+@@ -3452,20 +3478,24 @@ func (g *gen) cond(e ast.Expr, when bool, target *mark) {
+ 		case n.Op == ast.OpAnd && when:
+ 			skip := g.newMark()
+ 			g.cond(n.Left, false, skip)
++			g.coverageMark(n.Right)
+ 			g.cond(n.Right, true, target)
+ 			g.bind(skip)
+ 			return
+ 		case n.Op == ast.OpAnd:
+ 			g.cond(n.Left, false, target)
++			g.coverageMark(n.Right)
+ 			g.cond(n.Right, false, target)
+ 			return
+ 		case n.Op == ast.OpOr && when:
+ 			g.cond(n.Left, true, target)
++			g.coverageMark(n.Right)
+ 			g.cond(n.Right, true, target)
+ 			return
+ 		case n.Op == ast.OpOr:
+ 			skip := g.newMark()
+ 			g.cond(n.Left, true, skip)
++			g.coverageMark(n.Right)
+ 			g.cond(n.Right, false, target)
+ 			g.bind(skip)
+ 			return
+@@ -4280,7 +4310,7 @@ func (g *gen) member(n *ast.Member, dst int) int {
+ 	if n.Optional {
+ 		m := *n
+ 		m.Optional = false
+-		m.Object = g.optionalLink(n.Object)
++		m.Object = g.optionalLink(n.Object, n)
+ 		return g.member(&m, dst)
+ 	}
+ 	if id, ok := n.Object.(*ast.Ident); ok {
+@@ -4945,6 +4975,51 @@ func (g *gen) debugMark(pos int) {
+ 	g.aux(g.cold(bytecode.RDebug, 0, b, 0), m.Index)
+ }
+ 
++// coverageMark emits independent native observation operations at the actual
++// AST edge. The ordinary debugger's pos-indexed marker is never overwritten.
++func (g *gen) coverageMark(node ast.Node) {
++	if g.fn.Debug == nil {
++		return
++	}
++	for _, index := range g.rec.coverageAt(node) {
++		if kind := g.fn.Debug.Coverage[index].Kind; kind == "continuation" || kind == "finally" {
++			continue
++		}
++		g.at(node.Pos())
++		g.aux(g.cold(bytecode.RDebug, 0, 2, 0), index)
++	}
++}
++
++func (g *gen) coverageFinally(node *ast.TryStmt) {
++	if g.fn.Debug == nil || node == nil {
++		return
++	}
++	position := g.cur
++	defer func() { g.cur = position }()
++	for _, index := range g.rec.coverageAt(node) {
++		if g.fn.Debug.Coverage[index].Kind != "finally" {
++			continue
++		}
++		g.at(int(g.fn.Debug.Coverage[index].Start))
++		g.aux(g.cold(bytecode.RDebug, 0, 2, 0), index)
++	}
++}
++
++func (g *gen) coverageEnd(node ast.Node) {
++	if g.fn.Debug == nil {
++		return
++	}
++	position := g.cur
++	defer func() { g.cur = position }()
++	for _, index := range g.rec.coverageAt(node) {
++		if g.fn.Debug.Coverage[index].Kind != "continuation" {
++			continue
++		}
++		g.at(int(g.fn.Debug.Coverage[index].Start))
++		g.aux(g.cold(bytecode.RDebug, 0, 2, 0), index)
++	}
++}
++
+ // keyedSite gives the keyed store at pc, a set_index or a define_index, a
+ // cache site of its own, its Aux: the VM's keyed store cache, which
+ // remembers for the pairs of an object's shape and a key the store met
+diff --git a/internal/compiler/regcomp/gen.go b/internal/compiler/regcomp/gen.go
+index ed83558..122f7c5 100644
+--- a/internal/compiler/regcomp/gen.go
++++ b/internal/compiler/regcomp/gen.go
+@@ -27,7 +27,9 @@ func suspends(fn *bytecode.Function) bool { return fn.Generator || fn.Async }
+ // past it; a throw is thrown at the yield itself.
+ func (g *gen) yieldExpr(n *ast.Yield, dst int) int {
+ 	if n.Delegate {
+-		return g.yieldStar(n, dst)
++		v := g.yieldStar(n, dst)
++		g.coverageEnd(n)
++		return v
+ 	}
+ 	var v int
+ 	if n.Arg != nil {
+@@ -43,6 +45,7 @@ func (g *gen) yieldExpr(n *ast.Yield, dst int) int {
+ 	g.jump(bytecode.MakeR(bytecode.RJmp, 0, 0, 0, 0), next, false)
+ 	g.retFrom(t)
+ 	g.bind(next)
++	g.coverageEnd(n)
+ 	return g.place(t, dst)
+ }
+ 
+@@ -64,7 +67,9 @@ func (g *gen) retFrom(v int) {
+ // await.
+ func (g *gen) awaitExpr(n *ast.Await, dst int) int {
+ 	v := g.expr(n.Arg, -1)
+-	return g.place(g.awaitReg(v, n.Start), dst)
++	t := g.awaitReg(v, n.Start)
++	g.coverageEnd(n)
++	return g.place(t, dst)
+ }
+ 
+ // awaitReg awaits the value in register v at source position pos, into a
+diff --git a/internal/compiler/regcomp/literal.go b/internal/compiler/regcomp/literal.go
+index 47bdde1..72b7a35 100644
+--- a/internal/compiler/regcomp/literal.go
++++ b/internal/compiler/regcomp/literal.go
+@@ -346,13 +346,13 @@ func (g *gen) spreadCall(n *ast.Call, dst int) int {
+ 	if m, ok := n.Callee.(*ast.Member); ok && special(m) {
+ 		mm := *m
+ 		if m.Optional {
+-			mm.Object, mm.Optional = g.optionalLink(m.Object), false
++			mm.Object, mm.Optional = g.optionalLink(m.Object, m), false
+ 		}
+ 		g.specialCallee(&mm, w)
+ 	} else if ok {
+ 		obj := m.Object
+ 		if m.Optional {
+-			obj = g.optionalLink(obj)
++			obj = g.optionalLink(obj, m)
+ 		}
+ 		g.into(obj, w+1)
+ 		if m.Computed {
+@@ -381,6 +381,7 @@ func (g *gen) spreadCall(n *ast.Call, dst int) int {
+ 			panic("regcomp: an optional call outside its chain")
+ 		}
+ 		g.nullishJump(w, g.chain.nullish)
++		g.coverageMark(n)
+ 	}
+ 	var flags uint8
+ 	if len(n.Args) == 1 {
+@@ -426,7 +427,7 @@ func (g *gen) nullishJump(r int, target *mark) {
+ 
+ // optionalLink evaluates the object of an optional link, n's, and jumps to
+ // the chain's end where it is nullish: the object, as a register operand.
+-func (g *gen) optionalLink(object ast.Expr) ast.Expr {
++func (g *gen) optionalLink(object ast.Expr, link ast.Node) ast.Expr {
+ 	if g.chain == nil {
+ 		panic("regcomp: an optional link outside its chain")
+ 	}
+@@ -436,6 +437,7 @@ func (g *gen) optionalLink(object ast.Expr) ast.Expr {
+ 		o = g.place(o, g.alloc())
+ 	}
+ 	g.nullishJump(o, g.chain.nullish)
++	g.coverageMark(link)
+ 	return &regExpr{Ident: &ast.Ident{Start: int32(object.Pos())}, reg: o}
+ }
+ 
+@@ -473,6 +475,7 @@ func (g *gen) nullish(n *ast.Logical, dst int) int {
+ 	g.nullishJump(d, rhs)
+ 	g.jump(bytecode.MakeR(bytecode.RJmp, 0, 0, 0, 0), end, false)
+ 	g.bind(rhs)
++	g.coverageMark(n.Right)
+ 	g.into(n.Right, d)
+ 	g.bind(end)
+ 	return g.place(d, dst)
+@@ -517,14 +520,14 @@ func (g *gen) chainCall(n *ast.Call, dst int) int {
+ 	if m, ok := callee.(*ast.Member); ok && special(m) {
+ 		mm := *m
+ 		if m.Optional {
+-			mm.Object, mm.Optional = g.optionalLink(m.Object), false
++			mm.Object, mm.Optional = g.optionalLink(m.Object, m), false
+ 		}
+ 		g.specialCallee(&mm, w)
+ 		op = bytecode.RCallMW
+ 	} else if ok {
+ 		obj := m.Object
+ 		if m.Optional {
+-			obj = g.optionalLink(obj)
++			obj = g.optionalLink(obj, m)
+ 		}
+ 		g.into(obj, w+1)
+ 		if m.Computed {
+@@ -555,6 +558,7 @@ func (g *gen) chainCall(n *ast.Call, dst int) int {
+ 			panic("regcomp: an optional call outside its chain")
+ 		}
+ 		g.nullishJump(w, g.chain.nullish)
++		g.coverageMark(n)
+ 	}
+ 	d := dst
+ 	if d < 0 {
+diff --git a/internal/compiler/regcomp/record.go b/internal/compiler/regcomp/record.go
+index 45b91b8..b434693 100644
+--- a/internal/compiler/regcomp/record.go
++++ b/internal/compiler/regcomp/record.go
+@@ -222,6 +222,9 @@ type recordRare struct {
+ 	// function's Debug.Statements, and whether it is a debugger statement
+ 	// (DebugMark).
+ 	debugs map[int32]DebugMark
++	// Coverage markers are separate from debugger positions and keyed
++	// by the actual AST node, preserving overlapping ranges.
++	covers map[ast.Node][]uint32
+ 	// unmarked are the lexical bindings the walk leaves out of their dead
+ 	// zone, nothing being able to see them there (its
+ 	// declareLexicalNameMarked). In a debugger's code, where every binding
+@@ -283,6 +286,21 @@ func (r *Record) debugAt(pos int32) (DebugMark, bool) {
+ 	return m, ok
+ }
+ 
++// coverageAt returns all pointers to the independent coverage catalog for
++// this exact AST node. Debug-instrumented code is not reparsed later.
++func (r *Record) coverageAt(node ast.Node) []uint32 { return r.read().covers[node] }
++
++func (r *Record) NoteCoverage(node ast.Node, index uint32) {
++	if r == nil {
++		return
++	}
++	rare := r.rareOf()
++	if rare.covers == nil {
++		rare.covers = map[ast.Node][]uint32{}
++	}
++	rare.covers[node] = append(rare.covers[node], index)
++}
++
+ // rareOf is r's rare part, made on its first use.
+ func (r *Record) rareOf() *recordRare {
+ 	if r.rare == nil {
+diff --git a/internal/compiler/regcomp/try.go b/internal/compiler/regcomp/try.go
+index c634408..70cfc24 100644
+--- a/internal/compiler/regcomp/try.go
++++ b/internal/compiler/regcomp/try.go
+@@ -25,7 +25,8 @@ type prot struct {
+ 	to     *mark
+ 	reg    int
+ 	// finally is the finally clause's statements, nil for a catch clause.
+-	finally []ast.Stmt
++	finally     []ast.Stmt
++	finallyNode *ast.TryStmt
+ 	// cursor is, for a for-of loop's handler, the register of its cursor,
+ 	// which an exit closes, and iterOf the loop, which a continue of it
+ 	// does not leave; -1 and nil otherwise.
+@@ -94,7 +95,8 @@ const finallyDepth = 4
+ // finally clauses among them, innermost first, each outside the ranges of
+ // the handlers it is past and inside those of the rest, and then the exit
+ // itself, by last.
+-func (g *gen) leave(from int, last func()) {
++func (g *gen) leave(from int, last func()) { g.leaveWithCoverage(from, last, nil) }
++func (g *gen) leaveWithCoverage(from int, last func(), breakTarget *loop) {
+ 	crossed := g.prots[from:]
+ 	fin := false
+ 	for _, p := range crossed {
+@@ -113,6 +115,9 @@ func (g *gen) leave(from int, last func()) {
+ 			continue
+ 		}
+ 		if p.cursor >= 0 {
++			if breakTarget != nil && p.iterOf == breakTarget && breakTarget.coverageForOf != nil {
++				g.coverageEnd(breakTarget.coverageForOf)
++			}
+ 			// A loop left closes its iterator, which may throw.
+ 			switch {
+ 			case p.async:
+@@ -134,7 +139,7 @@ func (g *gen) leave(from int, last func()) {
+ 			loops := savedLoops
+ 			s.conts = append(s.conts, func() {
+ 				g.prots, g.loops = outer, loops
+-				g.leave(from, last)
++				g.leaveWithCoverage(from, last, breakTarget)
+ 			})
+ 			g.number(float64(len(s.conts)+1), p.shared.kind)
+ 			s.top = max(s.top, g.top)
+@@ -146,7 +151,7 @@ func (g *gen) leave(from int, last func()) {
+ 		}
+ 		g.prots = saved[: from+i : from+i]
+ 		g.loops = savedLoops[:p.loops:p.loops]
+-		g.finallyCopy(p.finally)
++		g.finallyCopy(p.finally, p.finallyNode)
+ 		g.prots, g.loops = saved, savedLoops
+ 		if g.err != "" {
+ 			return
+@@ -159,15 +164,16 @@ func (g *gen) leave(from int, last func()) {
+ }
+ 
+ // finallyCopy compiles a copy of a finally clause's statements.
+-func (g *gen) finallyCopy(list []ast.Stmt) {
++func (g *gen) finallyCopy(list []ast.Stmt, node *ast.TryStmt) {
+ 	g.copies++
+-	g.finallyBody(list)
++	g.finallyBody(list, node)
+ 	g.copies--
+ }
+ 
+ // finallyBody compiles a finally clause's statements, the statement's
+ // completion value kept around them.
+-func (g *gen) finallyBody(list []ast.Stmt) {
++func (g *gen) finallyBody(list []ast.Stmt, node *ast.TryStmt) {
++	g.coverageFinally(node)
+ 	mark := g.top
+ 	if g.completion > 0 {
+ 		// What the clause produces is not the statement's value: the try
+@@ -219,7 +225,7 @@ func (g *gen) tryStmt(n *ast.TryStmt) {
+ 	}
+ 	var fin, cat *prot
+ 	if n.Finally != nil {
+-		fin = &prot{to: g.newMark(), reg: g.alloc(), finally: n.Finally, cursor: -1}
++		fin = &prot{to: g.newMark(), reg: g.alloc(), finally: n.Finally, finallyNode: n, cursor: -1}
+ 		if g.copies >= finallyDepth {
+ 			fin.shared = &finShared{entry: g.newMark(), kind: g.alloc()}
+ 		}
+@@ -241,6 +247,7 @@ func (g *gen) tryStmt(n *ast.TryStmt) {
+ 		g.unprotect(cat)
+ 		g.jump(bytecode.MakeR(bytecode.RJmp, 0, 0, 0, 0), after, false)
+ 		g.bind(cat.to)
++		g.coverageMark(n.Catch)
+ 		// What the block produced before it threw is not the statement's
+ 		// value.
+ 		g.resetCompletion()
+@@ -254,6 +261,9 @@ func (g *gen) tryStmt(n *ast.TryStmt) {
+ 		g.stmts(n.Catch.Body)
+ 	}
+ 	g.bind(after)
++	if n.Catch != nil && fin != nil {
++		g.coverageEnd(n.Catch)
++	}
+ 	if fin == nil {
+ 		return
+ 	}
+@@ -263,10 +273,10 @@ func (g *gen) tryStmt(n *ast.TryStmt) {
+ 		return
+ 	}
+ 	end := g.newMark()
+-	g.finallyCopy(n.Finally)
++	g.finallyCopy(n.Finally, n)
+ 	g.jump(bytecode.MakeR(bytecode.RJmp, 0, 0, 0, 0), end, false)
+ 	g.bind(fin.to)
+-	g.finallyCopy(n.Finally)
++	g.finallyCopy(n.Finally, n)
+ 	g.at(n.Start)
+ 	g.emit(bytecode.MakeR(bytecode.RThrow, 0, r16(fin.reg), 0, 0))
+ 	g.bind(end)
+@@ -297,7 +307,7 @@ func (g *gen) finallyShared(fin *prot, list []ast.Stmt, pos int) {
+ 	g.bind(s.entry)
+ 	saved := g.top
+ 	g.top = s.top
+-	g.finallyBody(list)
++	g.finallyBody(list, fin.finallyNode)
+ 	end, rethrow := g.newMark(), g.newMark()
+ 	g.jumpIfKind(s.kind, 0, end)
+ 	g.jumpIfKind(s.kind, 1, rethrow)
+@@ -374,7 +384,7 @@ func (g *gen) usingScope(pos int, async bool, body func()) {
+ 		return
+ 	}
+ 	end := g.newMark()
+-	g.finallyCopy(fin.finally)
++	g.finallyCopy(fin.finally, fin.finallyNode)
+ 	g.jump(bytecode.MakeR(bytecode.RJmp, 0, 0, 0, 0), end, false)
+ 	g.bind(fin.to)
+ 	g.disposeOut(ds, fin.reg)
+@@ -528,7 +538,7 @@ func (g *gen) finallyAround() bool {
+ // or return that leaves the loop marks it done all the same (iter_close),
+ // so that the next loop takes it rather than making one; a throw leaves
+ // it as it is.
+-func (g *gen) forOfStmt(left ast.Node, right ast.Expr, body ast.Stmt, await, in bool, label labelSet, pos int) {
++func (g *gen) forOfStmt(left ast.Node, right ast.Expr, body ast.Stmt, await, in bool, label labelSet, pos int, coverageOwner ast.Node) {
+ 	var target ast.Expr
+ 	lexical := false
+ 	fresh := -1
+@@ -554,7 +564,7 @@ func (g *gen) forOfStmt(left ast.Node, right ast.Expr, body ast.Stmt, await, in
+ 	}
+ 	id, ok := target.(*ast.Ident)
+ 	if !ok {
+-		g.forOfPattern(target, right, body, await, in, label, pos, lexical, left)
++		g.forOfPattern(target, right, body, await, in, label, pos, lexical, left, coverageOwner)
+ 		return
+ 	}
+ 	res, ok := g.rec.WriteOf(id)
+@@ -594,12 +604,14 @@ func (g *gen) forOfStmt(left ast.Node, right ast.Expr, body ast.Stmt, await, in
+ 		return
+ 	}
+ 	src := g.expr(right, -1)
++	coverageFlag := g.forInCoverageFlag(coverageOwner, src)
+ 	cursor := g.alloc()
+ 	// The cursor is made, and stepped, at a position no line of their
+ 	// own starts: the last of the expression's, or before it (forHead).
+ 	head := g.forHead(pos)
+ 	g.emit(bytecode.MakeR(cursorStart(await, in), 0, r16(cursor), r16(src), 0))
+ 	l := g.pushLoop(label)
++	g.prepareForOfCoverage(l, coverageOwner)
+ 	g.bind(l.cont)
+ 	if fresh >= 0 {
+ 		g.closeRegs([]int{fresh})
+@@ -652,13 +664,15 @@ func (g *gen) forOfStmt(left ast.Node, right ast.Expr, body ast.Stmt, await, in
+ 		g.closeThrow(p)
+ 	}
+ 	g.bind(l.brk)
++	g.forInCoverageEnd(coverageOwner, coverageFlag)
++	g.finishForOfCoverage(l)
+ 	g.popLoop()
+ }
+ 
+ // forOfPattern is forOfStmt with a pattern, or an assignment's property,
+ // for its target: each turn's value unpacked into it in the loop's body,
+ // where a throw closes the iterator.
+-func (g *gen) forOfPattern(target ast.Expr, right ast.Expr, body ast.Stmt, await, in bool, label labelSet, pos int, lexical bool, left ast.Node) {
++func (g *gen) forOfPattern(target ast.Expr, right ast.Expr, body ast.Stmt, await, in bool, label labelSet, pos int, lexical bool, left ast.Node, coverageOwner ast.Node) {
+ 	_, declaring := left.(*ast.VarDecl)
+ 	if lexical {
+ 		// The head's expression sees the bindings in their dead zone; a
+@@ -667,10 +681,12 @@ func (g *gen) forOfPattern(target ast.Expr, right ast.Expr, body ast.Stmt, await
+ 		g.patternBindings(target)
+ 	}
+ 	src := g.expr(right, -1)
++	coverageFlag := g.forInCoverageFlag(coverageOwner, src)
+ 	cursor := g.alloc()
+ 	head := g.forHead(pos)
+ 	g.emit(bytecode.MakeR(cursorStart(await, in), 0, r16(cursor), r16(src), 0))
+ 	l := g.pushLoop(label)
++	g.prepareForOfCoverage(l, coverageOwner)
+ 	g.bind(l.cont)
+ 	if lexical {
+ 		// Each turn's bindings are new ones, in their dead zone until the
+@@ -701,9 +717,70 @@ func (g *gen) forOfPattern(target ast.Expr, right ast.Expr, body ast.Stmt, await
+ 		g.closeThrow(p)
+ 	}
+ 	g.bind(l.brk)
++	g.forInCoverageEnd(coverageOwner, coverageFlag)
++	g.finishForOfCoverage(l)
+ 	g.popLoop()
+ }
+ 
++// V8 records the normal loop continuation only for a non-nullish
++// enumeration. Record the already-evaluated operand's nullishness as a
++// private compiler boolean: do not evaluate or retain the source twice.
++func (g *gen) forInCoverageFlag(owner ast.Node, src int) int {
++	if _, ok := owner.(*ast.ForInStmt); !ok || g.fn.Debug == nil {
++		return -1
++	}
++	found := false
++	for _, index := range g.rec.coverageAt(owner) {
++		if g.fn.Debug.Coverage[index].Kind == "continuation" {
++			found = true
++			break
++		}
++	}
++	if !found {
++		return -1
++	}
++	reg := g.alloc()
++	done := g.newMark()
++	g.emit(bytecode.MakeR(bytecode.RLoadFalse, 0, r16(reg), 0, 0))
++	g.jump(bytecode.MakeR(bytecode.RJNull, 0, r16(src), 0, 0), done, true)
++	g.emit(bytecode.MakeR(bytecode.RLoadTrue, 0, r16(reg), 0, 0))
++	g.bind(done)
++	return reg
++}
++func (g *gen) forInCoverageEnd(owner ast.Node, flag int) {
++	if flag < 0 {
++		return
++	}
++	done := g.newMark()
++	g.jump(bytecode.MakeR(bytecode.RJmpF, 0, r16(flag), 0, 0), done, false)
++	g.coverageEnd(owner)
++	g.bind(done)
++}
++
++// V8's for-of continuation is inside the synthetic try, before
++// iterator finalization. Exhaustion records at the normal loop exit;
++// a break to this loop records immediately before its actual close,
++// even when iterator.return throws, and bypasses the exhaustion marker.
++func (g *gen) prepareForOfCoverage(l *loop, owner ast.Node) {
++	if _, ok := owner.(*ast.ForOfStmt); !ok || g.fn.Debug == nil {
++		return
++	}
++	for _, index := range g.rec.coverageAt(owner) {
++		if g.fn.Debug.Coverage[index].Kind == "continuation" {
++			l.coverageForOf = owner
++			l.afterCoverage = g.newMark()
++			return
++		}
++	}
++}
++func (g *gen) finishForOfCoverage(l *loop) {
++	if l.afterCoverage == nil {
++		return
++	}
++	g.coverageEnd(l.coverageForOf)
++	g.bind(l.afterCoverage)
++}
++
+ // forHead is the position a for-of or a for-in loop at pos makes and steps
+ // its cursor at, once its expression is compiled: the position the
+ // expression's code left, the line of the expression's last instruction
+diff --git a/internal/compiler/regcomp/verify.go b/internal/compiler/regcomp/verify.go
+index 30a00c1..07fbc63 100644
+--- a/internal/compiler/regcomp/verify.go
++++ b/internal/compiler/regcomp/verify.go
+@@ -389,6 +389,9 @@ func coldOK(rc *bytecode.RegCode, fn *bytecode.Function, pc int, w bytecode.RIns
+ 			// One of StressMark's.
+ 			return StressMark != nil && b == 0
+ 		}
++		if b == 2 {
++			return pc < len(rc.Aux) && int(rc.Aux[pc]) < len(fn.Debug.Coverage)
++		}
+ 		return b <= 1 && pc < len(rc.Aux) && int(rc.Aux[pc]) < len(fn.Debug.Statements)
+ 	case bytecode.RCheckGlobalRef:
+ 		return reg(a) && nameOK(rc, fn, pc, b) && site(w.C())
+diff --git a/internal/compiler/stmt.go b/internal/compiler/stmt.go
+index 16607bc..35729b8 100644
+--- a/internal/compiler/stmt.go
++++ b/internal/compiler/stmt.go
+@@ -27,6 +27,11 @@ func (c *compiler) compileStatements(body []ast.Stmt) {
+ // (compileDropped), as V8 drops what follows such a statement. It leaves
+ // c.leaves saying whether the list is always left so.
+ func (c *compiler) compileList(body []ast.Stmt) {
++	oldLast := c.coverageLast
++	if c.opts.Debug {
++		c.coverageLast = coverageMappedLast(body)
++	}
++	defer func() { c.coverageLast = oldLast }()
+ 	dead := false
+ 	for _, s := range body {
+ 		if dead {
+@@ -46,6 +51,8 @@ func (c *compiler) compileList(body []ast.Stmt) {
+ // the function's whatever runs. Its eval scopes and the places a debugger
+ // stops at are dropped, as the register form compiles none of it.
+ func (c *compiler) compileDropped(f func()) {
++	c.coverageDropped++
++	defer func() { c.coverageDropped-- }()
+ 	scopes := len(c.fn.EvalScopes)
+ 	stmts := 0
+ 	if c.fn.Debug != nil {
+@@ -407,6 +414,8 @@ func (c *compiler) compileStatement(s ast.Stmt) {
+ 	defer func() { c.leaves = fold.Leaves(s, c.leaves) }()
+ 	if c.opts.Debug {
+ 		c.debugStatement(s)
++		c.coverageContinuation(s)
++		c.coverageStatementBranches(s)
+ 	} else if regcomp.StressMark != nil {
+ 		c.stressStatement(s)
+ 	}
+@@ -706,7 +715,7 @@ func (c *compiler) compileIf(n *ast.IfStmt) {
+ 	}
+ 	// if (test) break; is the condition's own jumps, to where the break goes,
+ 	// when the break has nothing to undo on its way: so is a continue.
+-	if n.Alt == nil {
++	if n.Alt == nil && !c.opts.Debug {
+ 		if i, _ := c.bareJumpTarget(n.Cons); i >= 0 {
+ 			c.compileTest(n.Test)
+ 			c.leaves = false
+@@ -858,7 +867,13 @@ func (c *compiler) compileForIn(n *ast.ForInStmt) {
+ 	}
+ 	c.compileExpr(n.Right)
+ 	c.pushExit(exitCursor)
+-	c.compileForBody(n.Left, n.Body)
++	if c.opts.Debug && coverageStaticNullForIn(n) {
++		c.coverageDropped++
++		c.compileForBody(n.Left, n.Body)
++		c.coverageDropped--
++	} else {
++		c.compileForBody(n.Left, n.Body)
++	}
+ 	c.popExit()
+ }
+ 
+@@ -1083,6 +1098,7 @@ func (l *loopCtx) named(label string) bool {
+ // A finally clause has to run however the protected block finished
+ // (compileTryFinally).
+ func (c *compiler) compileTry(n *ast.TryStmt) {
++	c.coverageFinally(n)
+ 	if n.Finally == nil {
+ 		c.compileTryCatch(n)
+ 		return
+@@ -1146,6 +1162,7 @@ func (c *compiler) compileTryCatch(n *ast.TryStmt) {
+ 	c.handlerDepth--
+ 
+ 	c.beginScope()
++	c.coverageMark(n.Catch)
+ 	if n.Catch.Param != nil {
+ 		c.bindCatchParam(n.Catch, n.Catch.Param)
+ 	}
+@@ -1195,8 +1212,17 @@ func (c *compiler) compileSwitch(n *ast.SwitchStmt) {
+ 			c.compileExpr(cs.Test)
+ 		}
+ 	}
+-	for _, cs := range n.Cases {
+-		c.compileList(cs.Body)
++	var duplicates map[int]bool
++	if c.opts.Debug && c.coverageDropped == 0 {
++		duplicates = coverageSwitchDuplicates(n)
++	}
++	for i := range n.Cases {
++		if duplicates[i] {
++			c.recordCoverage(&n.Cases[i], "branch-raw")
++		} else {
++			c.coverageMark(&n.Cases[i])
++		}
++		c.compileList(n.Cases[i].Body)
+ 	}
+ 
+ 	c.popLoop()
+diff --git a/internal/compiler/tailcall.go b/internal/compiler/tailcall.go
+index e5f2bfb..1431c43 100644
+--- a/internal/compiler/tailcall.go
++++ b/internal/compiler/tailcall.go
+@@ -52,10 +52,13 @@ func (c *compiler) compileTailExpr(e ast.Expr) {
+ 		c.tailCall = saved
+ 	case *ast.Conditional:
+ 		c.compileTest(n.Test)
++		c.coverageMark(n.Cons)
+ 		c.compileTailExpr(n.Cons)
++		c.coverageMark(n.Alt)
+ 		c.compileTailExpr(n.Alt)
+ 	case *ast.Logical:
+ 		c.compileExpr(n.Left)
++		c.coverageMark(n.Right)
+ 		c.compileTailExpr(n.Right)
+ 	case *ast.Sequence:
+ 		for i, x := range n.Exprs {
+diff --git a/internal/parser/expr.go b/internal/parser/expr.go
+index 3ca42fe..4ea6623 100644
+--- a/internal/parser/expr.go
++++ b/internal/parser/expr.go
+@@ -104,8 +104,11 @@ func isAssignCode(c lexer.TokCode) bool {
+ }
+ 
+ // parseExpr parses a full Expression, including the comma operator.
+-func (p *parser) parseExpr() ast.Expr {
++func (p *parser) parseExpr() (result ast.Expr) {
+ 	start := p.tok.Pos
++	if p.spans != nil {
++		defer func() { p.rememberSpan(result, start) }()
++	}
+ 	first := p.parseAssign()
+ 	if p.tok.Code != lexer.TokComma {
+ 		return first
+@@ -138,7 +141,11 @@ func (p *parser) parseExprFrom(left ast.Expr) ast.Expr {
+ }
+ 
+ // parseAssign parses an AssignmentExpression.
+-func (p *parser) parseAssign() ast.Expr {
++func (p *parser) parseAssign() (result ast.Expr) {
++	if p.spans != nil {
++		start := p.tok.Pos
++		defer func() { p.rememberSpan(result, start) }()
++	}
+ 	peak := p.enter()
+ 
+ 	// This is where an arrow function may begin, whatever position the
+@@ -291,13 +298,23 @@ func (p *parser) isCallTarget(target ast.Expr) bool {
+ 	return true
+ }
+ 
++// coveragePositionAfterSemicolon is the exact consumed token end or the
++// known single-byte explicit semicolon just ahead, matching producer
++// suspend continuation source positions without consuming that token.
++func (p *parser) coveragePositionAfterSemicolon() int {
++	if p.tok.Code == lexer.TokSemi {
++		return p.tok.Pos + 1
++	}
++	return p.prevEnd
++}
++
+ // parseYield parses a yield expression. The operand is optional, and a newline
+ // after `yield` terminates the expression.
+ func (p *parser) parseYield() ast.Expr {
+ 	start := p.tok.Pos
+ 	p.next()
+ 	if p.canInsertSemicolon() {
+-		return &ast.Yield{Start: start}
++		return &ast.Yield{Start: start, Continuation: p.coveragePositionAfterSemicolon()}
+ 	}
+ 	delegate := p.eatPunct("*")
+ 	// Without a delegate, these tokens all end the expression rather than
+@@ -306,10 +323,11 @@ func (p *parser) parseYield() ast.Expr {
+ 		switch {
+ 		case p.isPunct(")"), p.isPunct("]"), p.isPunct("}"), p.isPunct(","),
+ 			p.isPunct(";"), p.isPunct(":"):
+-			return &ast.Yield{Start: start}
++			return &ast.Yield{Start: start, Continuation: p.coveragePositionAfterSemicolon()}
+ 		}
+ 	}
+-	return &ast.Yield{Arg: p.parseAssign(), Delegate: delegate, Start: start}
++	arg := p.parseAssign()
++	return &ast.Yield{Arg: arg, Delegate: delegate, Start: start, Continuation: p.coveragePositionAfterSemicolon()}
+ }
+ 
+ // parseConditional parses a ConditionalExpression.
+@@ -321,6 +339,7 @@ func (p *parser) parseConditionalFrom(test ast.Expr) ast.Expr {
+ 	if p.tok.Code != lexer.TokQuestion || p.bareArrow(test) {
+ 		return test
+ 	}
++	questionStart := p.tok.Pos
+ 	p.next()
+ 	// The first branch is an AssignmentExpression with `in` permitted whatever
+ 	// the surroundings say -- the grammar spells it [+In] -- because the colon
+@@ -330,9 +349,12 @@ func (p *parser) parseConditionalFrom(test ast.Expr) ast.Expr {
+ 	saved := p.noIn
+ 	p.noIn = false
+ 	cons := p.parseAssign()
++	p.rememberSpan(cons, questionStart)
+ 	p.noIn = saved
++	colonStart := p.tok.Pos
+ 	p.expect(lexer.TokColon, ":")
+ 	alt := p.parseAssign()
++	p.rememberSpan(alt, colonStart)
+ 	return p.nodes.conditional(test, cons, alt)
+ }
+ 
+@@ -359,8 +381,10 @@ func (p *parser) parseBinaryFrom(left ast.Expr, minPrec int) ast.Expr {
+ 			return left
+ 		}
+ 		op := tokAstOp[code]
++		operatorStart := p.tok.Pos
+ 		p.next()
+ 
++		rightStart := p.tok.Pos
+ 		var right ast.Expr
+ 		if code == lexer.TokExp {
+ 			// Right-associative: recurse at one below its own precedence.
+@@ -377,6 +401,10 @@ func (p *parser) parseBinaryFrom(left ast.Expr, minPrec int) ast.Expr {
+ 			p.peak = max(p.peak, peak)
+ 		}
+ 
++		if code == lexer.TokLogAnd || code == lexer.TokLogOr || code == lexer.TokNullish {
++			rightStart = operatorStart
++		}
++		p.rememberSpan(right, rightStart)
+ 		if cat != nil {
+ 			if code == lexer.TokPlus && cat.add(right) {
+ 				continue
+@@ -481,7 +509,8 @@ func (p *parser) parseUnary() ast.Expr {
+ 			p.errorf("\"await\" is not allowed in a parameter list")
+ 		}
+ 		p.next()
+-		return &ast.Await{Arg: p.parseUnaryOperand(), Start: start}
++		arg := p.parseUnaryOperand()
++		return &ast.Await{Arg: arg, Start: start, Continuation: p.coveragePositionAfterSemicolon()}
+ 	}
+ 
+ 	return p.parsePostfix()
+@@ -713,6 +742,7 @@ func (p *parser) parseCallTail(expr ast.Expr, allowCall bool) ast.Expr {
+ 				return expr
+ 			}
+ 			optional = true
++			optionalStart := p.tok.Pos
+ 			p.next()
+ 			switch p.tok.Code {
+ 			case lexer.TokLParen:
+@@ -738,6 +768,7 @@ func (p *parser) parseCallTail(expr ast.Expr, allowCall bool) ast.Expr {
+ 				}
+ 				expr = p.nodes.memberOf(expr, prop, false, true)
+ 			}
++			p.rememberSpan(expr, optionalStart)
+ 			p.grow()
+ 
+ 		case lexer.TokDot, lexer.TokLBracket:
+diff --git a/internal/parser/func.go b/internal/parser/func.go
+index 3700e53..91bb59f 100644
+--- a/internal/parser/func.go
++++ b/internal/parser/func.go
+@@ -460,6 +460,10 @@ func (p *parser) parseArrowBody(params []ast.Expr, start int, async bool) ast.Ex
+ 		expr := p.parseAssign()
+ 		ret := p.nodes.returns.alloc()
+ 		ret.Arg, ret.Start = expr, bodyStart
++		// The return is synthetic, but its expression is the actual
++		// consumed source body. Record that exact interval, not a guessed
++		// return keyword or unavailable statement range.
++		p.rememberSpan(ret, bodyStart)
+ 		fn.Body = p.nodes.oneStmt(ret)
+ 		fn.ExprBody = true
+ 		// A concise body ends wherever the expression did, which is just
+diff --git a/internal/parser/parser.go b/internal/parser/parser.go
+index 56a336f..a422094 100644
+--- a/internal/parser/parser.go
++++ b/internal/parser/parser.go
+@@ -31,6 +31,8 @@ func (e *Error) Error() string {
+ 
+ // Options configures a parse.
+ type Options struct {
++	// SourceSpans records actual consumed token ranges for coverage.
++	SourceSpans bool
+ 	// Module parses the input as an ECMAScript module, which implies strict
+ 	// mode and permits import/export declarations.
+ 	Module bool
+@@ -75,7 +77,8 @@ type Options struct {
+ 
+ // parser holds the state of one parse.
+ type parser struct {
+-	lex *lexer.Lexer
++	lex   *lexer.Lexer
++	spans map[ast.Node]ast.SourceSpan
+ 	// tok is the current token; the parser always has exactly one token of
+ 	// lookahead available.
+ 	tok lexer.Token
+@@ -368,6 +371,9 @@ func Parse(src string, opts Options) (prog *ast.Program, err error) {
+ 		evalCode:         opts.Eval,
+ 		paramsEnd:        opts.ParamsEnd,
+ 	}
++	if opts.SourceSpans {
++		p.spans = make(map[ast.Node]ast.SourceSpan)
++	}
+ 	if opts.FunctionBody {
+ 		p.bodyEnd = len(src) - len("})")
+ 	}
+@@ -411,10 +417,11 @@ func Parse(src string, opts Options) (prog *ast.Program, err error) {
+ 	}
+ 	p.checkPatternOnly()
+ 	program := &ast.Program{
+-		Body:   body,
+-		Strict: p.strict,
+-		Module: p.module,
+-		Idents: p.nodes.nIdents,
++		Body:        body,
++		Strict:      p.strict,
++		Module:      p.module,
++		Idents:      p.nodes.nIdents,
++		SourceSpans: p.spans,
+ 	}
+ 	// The whole source has been read, so the comments are its last.
+ 	if url, mapURL := p.lex.SourceURL(), p.lex.SourceMapURL(); url != "" || mapURL != "" {
+@@ -861,3 +868,19 @@ func (p *parser) restoreContext(c funcContext) {
+ 	p.allowNewTarget, p.noArguments = c.allowNewTarget, c.noArguments
+ 	p.inParams, p.strict, p.labels = c.inParams, c.strict, c.labels
+ }
++
++// rememberSpan records the exact token interval consumed in a grammar
++// production, never inferring an end from the next source line or statement.
++// A nested parenthesized production may encompass an existing node; keep the
++// widest positive consumed interval for that node.
++func (p *parser) rememberSpan(node ast.Node, start int) {
++	if p.spans == nil || node == nil || p.prevEnd <= start {
++		return
++	}
++	if before, ok := p.spans[node]; ok {
++		start = min(start, before.Start)
++		p.spans[node] = ast.SourceSpan{Start: start, End: max(p.prevEnd, before.End)}
++	} else {
++		p.spans[node] = ast.SourceSpan{Start: start, End: p.prevEnd}
++	}
++}
+diff --git a/internal/parser/stmt.go b/internal/parser/stmt.go
+index fc9a42d..e5d4e18 100644
+--- a/internal/parser/stmt.go
++++ b/internal/parser/stmt.go
+@@ -7,9 +7,11 @@ import (
+ 
+ // parseStatement parses a single statement or declaration.
+ func (p *parser) parseStatement() ast.Stmt {
++	start := p.tok.Pos
+ 	peak := p.enter()
+ 	stmt := p.parseStatementBody()
+ 	p.leave(peak)
++	p.rememberSpan(stmt, start)
+ 	return stmt
+ }
+ 
+@@ -238,6 +240,7 @@ func (p *parser) parseBlock() ast.Stmt {
+ 	p.expect(lexer.TokRBrace, "}")
+ 	n := p.nodes.blocks.alloc()
+ 	n.Body, n.Start = body, start
++	p.rememberSpan(n, start)
+ 	return n
+ }
+ 
+@@ -310,8 +313,11 @@ func (p *parser) parseIf() ast.Stmt {
+ 	stmt := p.nodes.ifs.alloc()
+ 	stmt.Test, stmt.Start = test, start
+ 	stmt.Cons = p.parseSubStatement(true)
+-	if p.eat(lexer.KwElse) {
++	if p.tok.Code == lexer.KwElse {
++		elseStart := p.prevEnd
++		p.next()
+ 		stmt.Alt = p.parseSubStatement(true)
++		p.rememberSpan(stmt.Alt, elseStart)
+ 	}
+ 	return stmt
+ }
+@@ -655,12 +661,16 @@ func (p *parser) parseTry() ast.Stmt {
+ 		clause.Body = p.parseStatements(endRBrace)
+ 		p.expect(lexer.TokRBrace, "}")
+ 		stmt.Catch = clause
++		p.rememberSpan(clause, clauseStart)
+ 	}
+ 
+-	if p.eat(lexer.KwFinally) {
++	if p.tok.Code == lexer.KwFinally {
++		stmt.FinallyStart = p.tok.Pos
++		p.next()
+ 		p.expect(lexer.TokLBrace, "{")
+ 		stmt.Finally = p.parseStatements(endRBrace)
+ 		p.expect(lexer.TokRBrace, "}")
++		stmt.FinallyEnd = p.prevEnd
+ 		// An empty finally block is legal but indistinguishable from none, so
+ 		// record it explicitly.
+ 		if stmt.Finally == nil {
+@@ -689,6 +699,7 @@ func (p *parser) parseSwitch() ast.Stmt {
+ 	stmt := p.nodes.switches.alloc()
+ 	stmt.Disc, stmt.Start = disc, start
+ 	mark := p.nodes.cases.begin()
++	var caseEnds []int
+ 	sawDefault := false
+ 	for p.tok.Code != lexer.TokRBrace {
+ 		caseStart := p.tok.Pos
+@@ -713,10 +724,16 @@ func (p *parser) parseSwitch() ast.Stmt {
+ 		// part-way through, past one.
+ 		body := p.parseStatementList(endSwitchClause, false)
+ 		p.nodes.cases.add(ast.SwitchCase{Test: test, Body: body, Start: caseStart})
++		if p.spans != nil {
++			caseEnds = append(caseEnds, p.prevEnd)
++		}
+ 	}
+ 	p.expect(lexer.TokRBrace, "}")
+ 	p.inSwitch = wasSwitch
+ 	stmt.Cases = p.nodes.cases.finish(mark)
++	for i, end := range caseEnds {
++		p.spans[&stmt.Cases[i]] = ast.SourceSpan{Start: stmt.Cases[i].Start, End: end}
++	}
+ 	return stmt
+ }
+ 
+diff --git a/internal/vm/builtins_date.go b/internal/vm/builtins_date.go
+index 1c610f3..b5bef81 100644
+--- a/internal/vm/builtins_date.go
++++ b/internal/vm/builtins_date.go
+@@ -51,7 +51,18 @@ func (r *Runtime) dateEnv() *date.Environment {
+ 	if r.dates != nil {
+ 		return r.dates
+ 	}
+-	opts := date.Options{Source: r.intlSource(), TimeZone: r.timeZone, Now: r.clock, Compat: r.intlCompat()}
++	return r.makeDateEnv(r.clock)
++}
++
++// SetDateNameReference prepares the locale/time-zone display-name cache from
++// a deterministic reference instant without granting Date.now() access to
++// a host clock. A later clock/locale/zone setter intentionally invalidates it.
++func (r *Runtime) SetDateNameReference(reference time.Time) {
++	r.makeDateEnv(func() time.Time { return reference })
++}
++
++func (r *Runtime) makeDateEnv(reference func() time.Time) *date.Environment {
++	opts := date.Options{Source: r.intlSource(), TimeZone: r.timeZone, Now: reference, Compat: r.intlCompat()}
+ 	if loc, err := intl.ParseLocale(r.Locale()); err == nil {
+ 		opts.Locale = &loc
+ 	}
+diff --git a/internal/vm/debug.go b/internal/vm/debug.go
+index 0fc3ce7..9196f2c 100644
+--- a/internal/vm/debug.go
++++ b/internal/vm/debug.go
+@@ -38,7 +38,8 @@ type debugState struct {
+ 	// code it evaluates runs through.
+ 	paused bool
+ 
+-	handler DebugHandler
++	handler  DebugHandler
++	observer func(ExecutionSpan)
+ 	// compile compiles the code a debugger evaluates, which it may though
+ 	// the runtime generates no code from strings.
+ 	compile Evaluator
+@@ -74,7 +75,8 @@ type debugState struct {
+ // fnDebug is the VM's record of a function compiled for a debugger, in its
+ // Debug.State: how many breakpoints each statement has.
+ type fnDebug struct {
+-	breaks []int32
++	breaks     []int32
++	coverageID int // stable ordinal within this actual compiled script, starting at one
+ 	// hidden marks the statements placed above the first line of the file
+ 	// the script is in, by an offset: a wrapper's, which a debugger does
+ 	// not show or stop at. Nil where none is.
+@@ -501,7 +503,7 @@ func (r *Runtime) debugLoad(fn *bytecode.Function) {
+ 		if f.Debug == nil || f.Debug.State != nil {
+ 			return
+ 		}
+-		fd := &fnDebug{breaks: make([]int32, len(f.Debug.Statements))}
++		fd := &fnDebug{breaks: make([]int32, len(f.Debug.Statements)), coverageID: len(ds.fns) + 1}
+ 		for i, st := range f.Debug.Statements {
+ 			if line, _ := s.Position(st.Pos); line < 1 {
+ 				if fd.hidden == nil {
+@@ -803,3 +805,81 @@ func (df *DebugFrame) Evaluate(src string) (Value, error) {
+ 	}
+ 	return r.evalIn(df.f, fn)
+ }
++
++// ExecutionSpan is a real executed debug-bytecode event. Offsets refer to
++// the original UTF-8 script, not a transformed/instrumented JS string.
++// End==0 explicitly means the exact token span is unavailable. This is an
++// entry observation, not by itself complete block/branch coverage.
++type ExecutionSpan struct {
++	Name, Text                 string
++	Kind                       string
++	ScriptID                   int
++	FunctionID, Slot           int
++	FunctionStart, FunctionEnd int
++	Position, Start, End       int
++}
++
++func (r *Runtime) SetExecutionObserver(observer func(ExecutionSpan)) bool {
++	if r.debug == nil {
++		return false
++	}
++	r.debug.observer = observer
++	r.debug.rearm()
++	return true
++}
++
++func (r *Runtime) observeCoverage(fn *bytecode.Function, index int) {
++	if fn.Debug == nil || index < 0 || index >= len(fn.Debug.Coverage) || fn.Script == nil {
++		r.debug.observer(ExecutionSpan{Kind: "unknown"})
++		return
++	}
++	span := fn.Debug.Coverage[index]
++	text := fn.Script.Text()
++	start, end := int(fn.Start), int(fn.Start)+len(fn.Text)
++	if fn.TopLevel {
++		start, end = 0, len(text)
++	}
++	scriptID, functionID := 0, 0
++	if fd := debugOf(fn); fd != nil {
++		functionID = fd.coverageID
++	}
++	if script := r.debug.byScript[fn.Script]; script != nil {
++		scriptID = script.ID
++	}
++	r.debug.observer(ExecutionSpan{
++		Name: fn.Script.Name, Text: text, Kind: span.Kind, ScriptID: scriptID, FunctionID: functionID, Slot: index,
++		FunctionStart: start, FunctionEnd: end,
++		Position: int(span.Start), Start: int(span.Start), End: int(span.End),
++	})
++}
++
++// ExecutionCatalog returns the actual native compiler's source range catalog,
++// including never-executed functions, and ranges recorded in dropped code.
++// Callers join it with witnessed execution events; absence from the execution
++// stream is a zero count, not the absence of a range from the catalog.
++func (r *Runtime) ExecutionCatalog() []ExecutionSpan {
++	if r.debug == nil {
++		return nil
++	}
++	var catalog []ExecutionSpan
++	for _, script := range r.debug.scripts {
++		for _, fn := range script.fns {
++			if fn.Debug == nil || fn.Script == nil {
++				continue
++			}
++			text := fn.Script.Text()
++			start, end := int(fn.Start), int(fn.Start)+len(fn.Text)
++			if fn.TopLevel {
++				start, end = 0, len(text)
++			}
++			for index, span := range fn.Debug.Coverage {
++				catalog = append(catalog, ExecutionSpan{
++					Name: fn.Script.Name, Text: text, Kind: span.Kind, ScriptID: script.ID, FunctionID: debugOf(fn).coverageID, Slot: index,
++					FunctionStart: start, FunctionEnd: end,
++					Position: int(span.Start), Start: int(span.Start), End: int(span.End),
++				})
++			}
++		}
++	}
++	return catalog
++}
+diff --git a/internal/vm/promise.go b/internal/vm/promise.go
+index 2855f12..7a0daac 100644
+--- a/internal/vm/promise.go
++++ b/internal/vm/promise.go
+@@ -101,8 +101,12 @@ func (r *Runtime) awaitValue(v Value, g *generator, k awaitKind) {
+ // says, with what the awaited promise settled to. It is a job of its own
+ // kind, which holds what it needs rather than a function that would.
+ func (r *Runtime) enqueueAwait(ctx Value, g *generator, k awaitKind, v Value, rejected bool) {
++	owner := r.Realm
++	if r.afterEvaluateEnabled && g != nil && g.cl != nil && g.cl.realm != nil {
++		owner = g.cl.realm
++	}
+ 	r.microtasks = append(r.microtasks, job{
+-		realm: r.Realm, ctx: ctx, gen: g, value: v, await: k, rejected: rejected,
++		realm: owner, queue: microtaskQueue(owner), ctx: ctx, gen: g, value: v, await: k, rejected: rejected,
+ 	})
+ }
+ 
+@@ -231,7 +235,7 @@ func (r *Runtime) resolvePromise(o *Object, v Value) {
+ 		if isCallable(then) {
+ 			// Adopting a thenable happens in a job, not synchronously, so that
+ 			// the ordering guarantee holds for it too.
+-			r.enqueueJob(func() {
++			r.enqueueJobFor(r.asyncCtx, r.microtaskRealm(then), func() {
+ 				resolveFn, rejectFn := r.resolvingFunctions(o)
+ 				if _, err := r.call(then, v, []Value{Obj(resolveFn), Obj(rejectFn)}); err != nil {
+ 					// The throw is only heard if the thenable had not already
+@@ -336,10 +340,11 @@ func (r *Runtime) enqueueReaction(p *promiseData, rc reaction) {
+ 		return
+ 	}
+ 	rejected, handler, result, cap := state == promiseRejected, rc.onFulfilled, rc.result, rc.cap
++	secondary := rc.onRejected
+ 	if rejected {
+-		handler = rc.onRejected
++		handler, secondary = rc.onRejected, rc.onFulfilled
+ 	}
+-	r.enqueueJobIn(rc.ctx, func() {
++	r.enqueueJobFor(rc.ctx, r.microtaskRealm(handler, secondary), func() {
+ 		if !isCallable(handler) {
+ 			// Without a handler the outcome passes straight through, which is
+ 			// what makes a then chain propagate a rejection.
+@@ -420,7 +425,40 @@ func (r *Runtime) enqueueJob(fn func()) {
+ 
+ // enqueueJobIn adds a microtask that runs in the async context ctx.
+ func (r *Runtime) enqueueJobIn(ctx Value, fn func()) {
+-	r.microtasks = append(r.microtasks, job{run: fn, realm: r.Realm, ctx: ctx})
++	r.enqueueJobFor(ctx, r.Realm, fn)
++}
++
++// microtaskRealm implements the promise-job callback realm selection. A
++// callable from outside an afterEvaluate realm belongs to the outside queue
++// even when a promise settles inside it. A revoked proxy cannot provide a
++// realm; use the current realm, and the callback itself will still throw.
++func (r *Runtime) microtaskRealm(handlers ...Value) *Realm {
++	if !r.afterEvaluateEnabled {
++		return r.Realm
++	}
++	// V8 ExtractHandlerContext(primary, secondary) selects the primary
++	// callback realm, then the alternate handler, then current context.
++	for _, fn := range handlers {
++		if isCallable(fn) {
++			if re, err := r.functionRealm(fn.Object()); err == nil && re != nil {
++				return re
++			}
++		}
++	}
++	return r.Realm
++}
++
++// microtaskQueue distinguishes an explicitly drained realm from the default
++// shared queue. The execution realm is separate from queue ownership.
++func microtaskQueue(re *Realm) *Realm {
++	if re != nil && re.afterEvaluate {
++		return re
++	}
++	return nil
++}
++
++func (r *Runtime) enqueueJobFor(ctx Value, owner *Realm, fn func()) {
++	r.microtasks = append(r.microtasks, job{run: fn, realm: owner, queue: microtaskQueue(owner), ctx: ctx})
+ }
+ 
+ // job is a queued microtask, the realm that queued it, which it runs in --
+@@ -434,6 +472,7 @@ func (r *Runtime) enqueueJobIn(ctx Value, fn func()) {
+ type job struct {
+ 	run      func()
+ 	realm    *Realm
++	queue    *Realm // nil is the normal shared queue
+ 	ctx      Value
+ 	gen      *generator
+ 	value    Value
+@@ -478,7 +517,7 @@ func (r *Runtime) DrainJobs() error {
+ 	if r.stopped != nil {
+ 		return r.stopped
+ 	}
+-	if r.frameDepth == 0 && r.HasPendingJobs() {
++	if r.frameDepth == 0 && r.HasSharedJobs() {
+ 		r.turnStarts()
+ 	}
+ 	for {
+@@ -489,7 +528,7 @@ func (r *Runtime) DrainJobs() error {
+ 		// of its own, and one queued by the collector between turns has no
+ 		// other moment to run. It may queue more.
+ 		r.runCleanups()
+-		if r.HasPendingJobs() {
++		if r.HasSharedJobs() {
+ 			continue
+ 		}
+ 		// What another goroutine finished for the runtime is a task: it runs
+@@ -500,7 +539,7 @@ func (r *Runtime) DrainJobs() error {
+ 		if err != nil {
+ 			return err
+ 		}
+-		if !ran && !r.HasPendingJobs() {
++		if !ran && !r.HasSharedJobs() {
+ 			break
+ 		}
+ 	}
+@@ -526,10 +565,89 @@ func (r *Runtime) DrainJobs() error {
+ // runMicrotasks runs queued microtasks until none remain, or an interrupt
+ // stops them.
+ func (r *Runtime) runMicrotasks() error {
+-	for r.jobHead < len(r.microtasks) {
+-		j := r.microtasks[r.jobHead]
+-		r.microtasks[r.jobHead] = job{}
+-		r.jobHead++
++	return r.runMicrotasksFor(nil)
++}
++
++// DrainRealmJobs runs only this explicitly-owned queue. It cannot release
++// outer-realm jobs, host tasks, or unhandled-rejection reporting while the
++// surrounding JS turn is still executing. Used at vm's afterEvaluate edge.
++func (r *Runtime) DrainRealmJobs(re *Realm) error {
++	if re == nil || !re.afterEvaluate {
++		return nil
++	}
++	defer r.hostLeave(r.frameDepth)
++	if r.stopped != nil {
++		return r.stopped
++	}
++	direct := !r.Running()
++	if direct && r.nextMicrotask(re) >= 0 {
++		r.turnStarts()
++	}
++	if err := r.runMicrotasksFor(re); err != nil {
++		return err
++	}
++	if direct {
++		// The direct private turn is over; release kept values and
++		// returned frames without draining shared or host jobs.
++		r.endTurn()
++	}
++	return nil
++}
++
++// DiscardRealmJobs retires only the interrupted afterEvaluate queue. V8
++// drops that private timeout's remaining jobs while preserving every other
++// context's queue. Ordinary script throws do not call this method.
++func (r *Runtime) DiscardRealmJobs(re *Realm) {
++	if re == nil || !re.afterEvaluate {
++		return
++	}
++	at := r.jobHead
++	for i := r.jobHead; i < len(r.microtasks); i++ {
++		if r.microtasks[i].queue != re {
++			r.microtasks[at] = r.microtasks[i]
++			at++
++		}
++	}
++	clear(r.microtasks[at:])
++	r.microtasks = r.microtasks[:at]
++	if r.jobHead == len(r.microtasks) {
++		r.microtasks, r.jobHead = r.microtasks[:0], 0
++	}
++	// Direct host calls have no live outer turn; retire the timed-out
++	// private turn's kept values and returned slots.
++	if !r.Running() {
++		r.endTurn()
++	}
++}
++
++// nextMicrotask selects the next job of one queue without disturbing other
++// queues. On an ordinary runtime the first job is the default queue.
++func (r *Runtime) nextMicrotask(queue *Realm) int {
++	for i := r.jobHead; i < len(r.microtasks); i++ {
++		if r.microtasks[i].queue == queue {
++			return i
++		}
++	}
++	return -1
++}
++
++func (r *Runtime) runMicrotasksFor(queue *Realm) error {
++	for {
++		i := r.nextMicrotask(queue)
++		if i < 0 {
++			break
++		}
++		j := r.microtasks[i]
++		if i == r.jobHead {
++			r.microtasks[i] = job{}
++			r.jobHead++
++		} else {
++			// A private queue can have jobs interleaved with the default
++			// queue. Remove the chosen job, preserving the others' order.
++			copy(r.microtasks[i:], r.microtasks[i+1:])
++			r.microtasks[len(r.microtasks)-1] = job{}
++			r.microtasks = r.microtasks[:len(r.microtasks)-1]
++		}
+ 		if r.jobHead == len(r.microtasks) {
+ 			// The queue is empty, and is filled again from its start.
+ 			r.microtasks, r.jobHead = r.microtasks[:0], 0
+@@ -553,6 +671,9 @@ func (r *Runtime) runMicrotasks() error {
+ // HasPendingJobs reports whether any microtask is queued.
+ func (r *Runtime) HasPendingJobs() bool { return r.jobHead < len(r.microtasks) }
+ 
++// HasSharedJobs reports whether a job can run in the normal host turn.
++func (r *Runtime) HasSharedJobs() bool { return r.nextMicrotask(nil) >= 0 }
++
+ // promiseThen registers a reaction and returns the promise it resolves.
+ func (r *Runtime) promiseThen(o *Object, onFulfilled, onRejected Value) *Object {
+ 	result := r.newPromise()
+diff --git a/internal/vm/realm.go b/internal/vm/realm.go
+index 41ee492..8a881a3 100644
+--- a/internal/vm/realm.go
++++ b/internal/vm/realm.go
+@@ -243,3 +243,13 @@ func (r *Runtime) protoForNewTarget(newTarget *Object, fallback *Object) (*Objec
+ 	}
+ 	return r.counterpart(r.Realm, re, fallback), nil
+ }
++
++// SetAfterEvaluate marks a newly created realm as owning its own microtask
++// queue. The host sets this before executing any script in the realm.
++func (re *Realm) SetAfterEvaluate() {
++	re.afterEvaluate = true
++	re.agent.afterEvaluateEnabled = true
++}
++
++// AfterEvaluate reports whether the realm has an explicit microtask queue.
++func (re *Realm) AfterEvaluate() bool { return re.afterEvaluate }
+diff --git a/internal/vm/reg_eval.go b/internal/vm/reg_eval.go
+index 2898ca7..14b30a2 100644
+--- a/internal/vm/reg_eval.go
++++ b/internal/vm/reg_eval.go
+@@ -287,6 +287,12 @@ func (r *Runtime) regWithResolve(f *frame, c *regCode, pc int, w bytecode.RInstr
+ // (regStatementAt), and its this the one in register 1.
+ func (r *Runtime) regDebug(f *frame, c *regCode, pc int, w bytecode.RInstr, regs *[1 << 16]Value) error {
+ 	d := r.debug
++	if w.B() == 2 {
++		if d != nil && d.observer != nil && !d.paused {
++			r.observeCoverage(f.cl.fn, int(regAuxAt(c, pc)))
++		}
++		return nil
++	}
+ 	if d == nil && jitBuilt {
+ 		r.jitBreakMarked()
+ 	}
+@@ -369,7 +375,7 @@ func regStatementAt(c *regCode, pc int) int {
+ 		return -1
+ 	}
+ 	for ; pc >= 0; pc-- {
+-		if regAt(c.code, pc).Op() == bytecode.RDebug {
++		if instruction := regAt(c.code, pc); instruction.Op() == bytecode.RDebug && instruction.B() <= 1 {
+ 			return int(regAuxAt(c, pc))
+ 		}
+ 	}
+diff --git a/internal/vm/runtime.go b/internal/vm/runtime.go
+index 4cd1ef8..589d767 100644
+--- a/internal/vm/runtime.go
++++ b/internal/vm/runtime.go
+@@ -490,6 +490,9 @@ type runtimeTail struct {
+ 	// (hostLeave): what its frames were in runs no more, though the depths
+ 	// say otherwise. releaseDue says ReleaseClosed was called before then.
+ 	left, releaseDue bool
++	// Only isolated realms require callback context selection; append it
++	// after existing state so no preexisting field offsets move.
++	afterEvaluateEnabled bool
+ }
+ 
+ // Realm is a set of intrinsics and the global object that goes with them.
+@@ -819,6 +822,9 @@ type Realm struct {
+ 	// code reads often, and after the JIT's fields, so that an empty one
+ 	// adds no padding.
+ 	primProps [64]primEntry
++	// afterEvaluate gives this realm an explicitly drained microtask queue.
++	// Kept last: existing native interpreter field offsets do not move.
++	afterEvaluate bool
+ }
+ 
+ // intrinsics holds the built-in prototypes and constructors.
+diff --git a/quickjs.go b/quickjs.go
+index f803d35..13474a2 100644
+--- a/quickjs.go
++++ b/quickjs.go
+@@ -1011,14 +1011,23 @@ func (r *Runtime) runCode(ctx context.Context, re *vm.Realm, fn *bytecodeFunc, p
+ 		return Value{}, ErrClosed
+ 	}
+ 	if err != nil {
+-		endNested(rt, nested, ctx, outer)
++		if !endPrivateTimeout(rt, re, ctx, outer) {
++			endNested(rt, nested, ctx, outer)
++		}
+ 		return Value{}, r.wrapError(err)
+ 	}
+-	// Promise reactions are queued rather than run synchronously, so the queue
+-	// is drained before returning; otherwise a then callback registered by the
+-	// script would never run. From inside a running script it is left for
+-	// that script's turn to drain, as its own reactions are.
+-	if !nested {
++	// An afterEvaluate realm is an explicit checkpoint even inside a
++	// running outer script. It may run only that realm's own jobs.
++	if re != nil && re.AfterEvaluate() {
++		if err := rt.DrainRealmJobs(re); err != nil {
++			if !endPrivateTimeout(rt, re, ctx, outer) {
++				endNested(rt, nested, ctx, outer)
++			}
++			return Value{}, r.wrapError(err)
++		}
++	}
++	// A direct isolated realm evaluation must not run shared jobs either.
++	if !nested && (re == nil || !re.AfterEvaluate()) {
+ 		if err := r.rt.DrainJobs(); err != nil {
+ 			return Value{}, r.wrapError(err)
+ 		}
+@@ -1026,6 +1035,19 @@ func (r *Runtime) runCode(ctx context.Context, re *vm.Realm, fn *bytecodeFunc, p
+ 	return Value{v: v, rt: r.rt}, nil
+ }
+ 
++// endPrivateTimeout follows the producer's isolated vm timeout behavior:
++// retire only that realm's pending microtasks. A normal JavaScript throw
++// leaves its queue pending; cancellation of the outer proof still aborts
++// the whole runtime.
++func endPrivateTimeout(rt *vm.Runtime, re *vm.Realm, ctx, outer context.Context) bool {
++	if re == nil || !re.AfterEvaluate() || ctx == nil || ctx.Err() == nil || (outer != nil && outer.Err() != nil) {
++		return false
++	}
++	rt.DiscardRealmJobs(re)
++	rt.EndNestedStop()
++	return true
++}
++
+ // endNested ends the stop of a call made from inside a running script --
+ // a host function evaluating more, or calling back -- that its own context
+ // stopped: the call stops, with an error wrapping that context's, and the
+@@ -1103,7 +1125,7 @@ func (r *Runtime) compileAt(src, name string, lineOffset, columnOffset int) (*by
+ // code compiled for a debugger, which only the runtime it is for may.
+ func compileScript(src, name string, c compileConfig, nodeQuirks, debug bool) (*bytecodeFunc, error) {
+ 	prog, err := parser.Parse(src, parser.Options{
+-		Strict: c.strict, NodeQuirks: nodeQuirks,
++		Strict: c.strict, NodeQuirks: nodeQuirks, SourceSpans: debug,
+ 		FunctionBody: c.functionBody, ParamsEnd: c.paramsEnd,
+ 	})
+ 	if err != nil {
+@@ -1250,6 +1272,15 @@ func (s *hostSource) Uint64() uint64 {
+ 	return n
+ }
+ 
++// SetDateNameReference prepares Date's time-zone display names at the
++// supplied reference instant without enabling JavaScript wall-clock reads.
++// Configure locale, time zone and clock first; changing them invalidates it.
++func (r *Runtime) SetDateNameReference(reference time.Time) {
++	if !r.closed {
++		r.rt.SetDateNameReference(reference)
++	}
++}
++
+ // SetTimeZone installs the zone that local-time Date methods use. A location
+ // is taken by its name from the time zone data bundled with Intl, rather
+ // than from the host's possibly different copy, and one whose name that data
+@@ -1612,3 +1643,33 @@ func (r *Runtime) compileEval(source string, req vm.EvalRequest) (*bytecode.Func
+ 	}
+ 	return fn, nil
+ }
++
++// ExecutionSpan is an observation made by the native interpreter when actual
++// compiled debug bytecode executes; see the exact original source coordinates.
++type ExecutionSpan = vm.ExecutionSpan
++
++// SetExecutionObserver enables native execution-span events without attaching
++// a debugger. Requires WithDebugger, which compiles instrumented bytecode.
++// This hook is synchronous and must not re-enter the runtime.
++func (r *Runtime) SetExecutionObserver(observer func(ExecutionSpan)) error {
++	if r.closed {
++		return ErrClosed
++	}
++	if !r.rt.SetExecutionObserver(observer) {
++		return errors.New("quickjs: execution observation requires WithDebugger")
++	}
++	return nil
++}
++
++// ExecutionCatalog names real original-source ranges in compiled scripts,
++// including those that never ran. Requires the same instrumented runtime
++// that provides the execution observations.
++func (r *Runtime) ExecutionCatalog() ([]ExecutionSpan, error) {
++	if r.closed {
++		return nil, ErrClosed
++	}
++	if !r.debug {
++		return nil, errors.New("quickjs: execution catalog requires WithDebugger")
++	}
++	return r.rt.ExecutionCatalog(), nil
++}
+diff --git a/realm.go b/realm.go
+index 2a47f8f..fe08e5a 100644
+--- a/realm.go
++++ b/realm.go
+@@ -38,6 +38,9 @@ func (r *Runtime) NewRealm(opts ...RealmOption) (*Realm, error) {
+ 		return nil, errors.New("quickjs: a realm's sandbox must be an object of its runtime")
+ 	}
+ 	re := &Realm{rt: r, realm: r.rt.NewRealm()}
++	if c.afterEvaluate {
++		re.realm.SetAfterEvaluate()
++	}
+ 	if c.sandbox != nil {
+ 		r.rt.Contextify(re.realm, c.sandbox.v.Object())
+ 	}
+@@ -48,7 +51,8 @@ func (r *Runtime) NewRealm(opts ...RealmOption) (*Realm, error) {
+ type RealmOption func(*realmConfig)
+ 
+ type realmConfig struct {
+-	sandbox *Value
++	sandbox       *Value
++	afterEvaluate bool
+ }
+ 
+ // WithSandbox makes the realm a context of sandbox, an object of the runtime,
+@@ -59,6 +63,13 @@ func WithSandbox(sandbox Value) RealmOption {
+ 	return func(c *realmConfig) { c.sandbox = &sandbox }
+ }
+ 
++// WithAfterEvaluate makes scripts evaluated in this realm drain their own
++// promise job queue before returning, without draining the shared queue.
++// This is the isolated Node vm microtaskMode "afterEvaluate" behavior.
++func WithAfterEvaluate() RealmOption {
++	return func(c *realmConfig) { c.afterEvaluate = true }
++}
++
+ // RunProgram runs a compiled program as a script of the realm, as
+ // Runtime.RunProgram does in the runtime's own realm.
+ func (re *Realm) RunProgram(p *Program) (Value, error) {
+diff --git a/realm_run_test.go b/realm_run_test.go
+index 76fb191..5e72c21 100644
+--- a/realm_run_test.go
++++ b/realm_run_test.go
+@@ -141,3 +141,29 @@ func TestRuntimeCompileQuirks(t *testing.T) {
+ 		t.Error("CodeGenerationAllowed does not say how the runtime was made")
+ 	}
+ }
++
++// A Go caller evaluating a private realm receives its own result and jobs,
++// while pending shared host work stays pending until RunJobs.
++func TestDirectAfterEvaluateRetainsSharedQueue(t *testing.T) {
++	rt := quickjs.New()
++	defer rt.Close()
++	re, err := rt.NewRealm(quickjs.WithAfterEvaluate())
++	if err != nil {
++		t.Fatal(err)
++	}
++	outer := false
++	rt.EnqueueJob(func() { outer = true })
++	if _, err := re.Eval("globalThis.done = 0; Promise.resolve().then(() => done = 1)"); err != nil {
++		t.Fatal(err)
++	}
++	got, err := re.Global().Get("done")
++	if err != nil || got.Int() != 1 || outer || !rt.HasPendingJobs() || !rt.HasRunnableSharedJobs() {
++		t.Fatalf("private result=%v, outer=%v, pending=%v, error=%v", got, outer, rt.HasPendingJobs(), err)
++	}
++	if err := rt.RunJobs(); err != nil {
++		t.Fatal(err)
++	}
++	if !outer || rt.HasPendingJobs() {
++		t.Fatalf("shared checkpoint: outer=%v pending=%v", outer, rt.HasPendingJobs())
++	}
++}
+diff --git a/stdlib/loop.go b/stdlib/loop.go
+index df93486..43e282a 100644
+--- a/stdlib/loop.go
++++ b/stdlib/loop.go
+@@ -256,7 +256,7 @@ func (l *Loop) Run(ctx context.Context) error {
+ 			}
+ 			continue
+ 		}
+-		if l.rt.HasPendingJobs() {
++		if l.rt.HasRunnableSharedJobs() {
+ 			continue
+ 		}
+ 
+diff --git a/stdlib/node.go b/stdlib/node.go
+index da3fa4d..fea6f6b 100644
+--- a/stdlib/node.go
++++ b/stdlib/node.go
+@@ -20,6 +20,42 @@ func NodeModules(rt *quickjs.Runtime) error {
+ 	return err
+ }
+ 
++// ByteBuffers installs only the existing in-process Buffer implementation,
++// its standard buffer module exports, and its global. It grants no file,
++// process, networking, timers or other host capability.
++func ByteBuffers(rt *quickjs.Runtime) error {
++	host := rt.NewObject()
++	if err := host.Set("inspect", func(r *quickjs.Runtime, v quickjs.Value) string { return Inspect(r, v) }); err != nil {
++		return err
++	}
++	if err := setBuffers(rt, host); err != nil {
++		return err
++	}
++	api, err := evalWithHost(rt, "<buffer>", nodeJS, host)
++	if err != nil {
++		return err
++	}
++	buffer, err := api.Get("buffer")
++	if err != nil {
++		return err
++	}
++	exports, err := moduleExports(buffer)
++	if err != nil {
++		return err
++	}
++	if err = rt.SetModuleValues("buffer", exports); err != nil {
++		return err
++	}
++	if err = rt.SetModuleValues("node:buffer", exports); err != nil {
++		return err
++	}
++	b, err := buffer.Get("Buffer")
++	if err != nil {
++		return err
++	}
++	return rt.Set("Buffer", b)
++}
++
+ // nodeModules is NodeModules, returning the events module's EventEmitter,
+ // which a Worker is.
+ func nodeModules(rt *quickjs.Runtime) (quickjs.Value, error) {
+diff --git a/stdlib/vm.go b/stdlib/vm.go
+index 920416d..1806b4a 100644
+--- a/stdlib/vm.go
++++ b/stdlib/vm.go
+@@ -74,8 +74,11 @@ func VM(rt *quickjs.Runtime) error {
+ 	for name, fn := range map[string]any{
+ 		// newContext makes a realm, a context of sandbox unless it is
+ 		// undefined, and hands back what runs code in it.
+-		"newContext": func(r *quickjs.Runtime, sandbox quickjs.Value) (quickjs.Value, error) {
++		"newContext": func(r *quickjs.Runtime, sandbox quickjs.Value, afterEvaluate bool) (quickjs.Value, error) {
+ 			var opts []quickjs.RealmOption
++			if afterEvaluate {
++				opts = append(opts, quickjs.WithAfterEvaluate())
++			}
+ 			if !sandbox.IsUndefined() {
+ 				opts = append(opts, quickjs.WithSandbox(sandbox))
+ 			}
+@@ -191,8 +194,8 @@ const vmJS = `(function (host) {
+ 
+   // A context has the host's console, as a node context has one: code
+   // written for node logs without asking whether it may.
+-  function newContext(contextObject) {
+-    const handle = host.newContext(contextObject);
++  function newContext(contextObject, afterEvaluate) {
++    const handle = host.newContext(contextObject, afterEvaluate);
+     if (typeof console !== "undefined") {
+       Object.defineProperty(handle.global, "console", { value: console, writable: true, configurable: true });
+     }
+@@ -200,14 +203,17 @@ const vmJS = `(function (host) {
+   }
+ 
+   function createContext(contextObject = {}, options) {
++    const mode = options?.microtaskMode;
++    if (mode !== undefined && mode !== "afterEvaluate") throw new TypeError("invalid microtaskMode");
++    const afterEvaluate = mode === "afterEvaluate";
+     if (contextObject === constants.DONT_CONTEXTIFY) {
+-      const handle = newContext(undefined);
++      const handle = newContext(undefined, afterEvaluate);
+       contexts.set(handle.global, handle);
+       return handle.global;
+     }
+     validateObject(contextObject, "contextObject");
+     if (contexts.has(contextObject)) return contextObject;
+-    contexts.set(contextObject, newContext(contextObject));
++    contexts.set(contextObject, newContext(contextObject, afterEvaluate));
+     return contextObject;
+   }
+ 
+@@ -235,7 +241,7 @@ const vmJS = `(function (host) {
+       return handle.run(this.#code, this.#filename, this.#lineOffset, this.#columnOffset, timeoutOf(options));
+     }
+     runInNewContext(contextObject, options) {
+-      return this.runInContext(createContext(contextObject), options);
++      return this.runInContext(createContext(contextObject, options), options);
+     }
+   }
+ 
+diff --git a/stdlib/vm_test.go b/stdlib/vm_test.go
+index c4cd875..d5a09ee 100644
+--- a/stdlib/vm_test.go
++++ b/stdlib/vm_test.go
+@@ -228,3 +228,88 @@ func TestVMRespectsNoCodeGeneration(t *testing.T) {
+ 		t.Errorf("result = %v, %v", v, err)
+ 	}
+ }
++
++// TestVMAfterEvaluateKeepsOuterJobsOut pins the UIProof step boundary:
++// a bound realm drains its own promise continuations including awaits,
++// while callbacks created in the outer host remain on the outer queue.
++func TestVMAfterEvaluateKeepsOuterJobsOut(t *testing.T) {
++	checkLines(t, vmLines(t, `
++		const seen = [];
++		const ctx = vm.createContext({ seen, outer: () => seen.push("outer callback") }, {microtaskMode: "afterEvaluate"});
++		Promise.resolve().then(() => seen.push("outer first"));
++		vm.runInContext("Promise.resolve().then(() => seen.push('inner')); Promise.resolve().then(outer); (async () => { await 1; seen.push('await'); })()", ctx);
++		console.log(seen.join(","));
++		Promise.resolve().then(() => console.log(seen.join(",")));
++	`), "inner,await", "inner,await,outer first,outer callback")
++}
++
++// Settling a promise owned by one explicitly drained realm while evaluating
++// another must not evaluate the first realm's continuation.
++func TestVMAfterEvaluateDoesNotDrainAnotherRealm(t *testing.T) {
++	checkLines(t, vmLines(t, `
++		const seen = [];
++		const first = vm.createContext({ seen }, {microtaskMode: "afterEvaluate"});
++		const settle = vm.runInContext("let resolve; const pending = new Promise(r => resolve = r); pending.then(() => seen.push('first')); resolve", first);
++		const second = vm.createContext({ seen, settle }, {microtaskMode: "afterEvaluate"});
++		vm.runInContext("settle(); Promise.resolve().then(() => seen.push('second'))", second);
++		console.log(seen.join(","));
++		vm.runInContext("", first);
++		console.log(seen.join(","));
++	`), "second", "second,first")
++}
++
++// A forwarding reaction with no fulfillment handler uses the alternate
++// handler realm. The actual selected fulfillment handler remains absent.
++func TestVMAfterEvaluateReactionFallback(t *testing.T) {
++	checkLines(t, vmLines(t, `
++		const seen = [];
++		const first = vm.createContext({ seen }, {microtaskMode: "afterEvaluate"});
++		const p = vm.runInContext("let settle; const pending = new Promise(r => settle = r); ({pending, settle})", first);
++		const second = vm.createContext({ seen, p }, {microtaskMode: "afterEvaluate"});
++		vm.runInContext("p.pending.then(undefined, () => {}).then(() => seen.push('forwarded'))", second);
++		p.settle();
++		console.log(seen.join(",") || "pending");
++		vm.runInContext("", first);
++		console.log(seen.join(",") || "pending");
++		vm.runInContext("", second);
++		console.log(seen.join(",") || "pending");
++	`), "pending", "pending", "forwarded")
++}
++
++// The thenable's handler realm owns the adoption job and its resolvers.
++func TestVMAfterEvaluateForeignThenable(t *testing.T) {
++	checkLines(t, vmLines(t, `
++		const seen = [];
++		const foreign = vm.createContext({ seen }, {microtaskMode: "afterEvaluate"});
++		const thenable = vm.runInContext("({then(resolve) { seen.push(resolve instanceof Function ? 'foreign' : 'wrong'); resolve(7); }})", foreign);
++		const bound = vm.createContext({ seen, thenable }, {microtaskMode: "afterEvaluate"});
++		vm.runInContext("Promise.resolve(thenable).then(v => seen.push(String(v)))", bound);
++		console.log(seen.join(",") || "pending");
++		vm.runInContext("", foreign);
++		console.log(seen.join(","));
++		vm.runInContext("", bound);
++		console.log(seen.join(","));
++	`), "pending", "foreign", "foreign,7")
++}
++
++// This oracle was observed under Node v24.24.0. A normal script throw
++// leaves private jobs pending. A private timeout retires only that queue,
++// preserving shared jobs and other private realms.
++func TestVMAfterEvaluateTimeoutRetiresOnlyItsQueue(t *testing.T) {
++	checkLines(t, vmLines(t, `
++		const seen = [];
++		const first = vm.createContext({seen}, {microtaskMode:"afterEvaluate"});
++		try { vm.runInContext("Promise.resolve().then(()=>seen.push('queued')); throw Error('x')", first) } catch {}
++		console.log(JSON.stringify(seen));
++		vm.runInContext("seen.push('next')", first);
++		console.log(JSON.stringify(seen));
++		const second = vm.createContext({seen}, {microtaskMode:"afterEvaluate"});
++		const settle = vm.runInContext("let resolve;const p=new Promise(x=>resolve=x);p.then(()=>seen.push('other-private'));resolve", second);
++		settle();
++		Promise.resolve().then(()=>seen.push("shared"));
++		try { vm.runInContext("Promise.resolve().then(()=>{while(true){}});Promise.resolve().then(()=>seen.push('discard'))", first, {timeout:20}) } catch(e) { console.log(e.code) }
++		vm.runInContext("", second);
++		vm.runInContext("", first);
++		Promise.resolve().then(()=>console.log(JSON.stringify(seen)));
++	`), `[]`, `["next","queued"]`, "ERR_SCRIPT_EXECUTION_TIMEOUT", `["next","queued","other-private","shared"]`)
++}

@@ -4,8 +4,8 @@ import (
 	"iter"
 	"math/bits"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/abi"
-	"github.com/go-quickjs/go-quickjs/internal/jit/ssa"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/abi"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ssa"
 )
 
 // callShare is what the native calls' states of more than abi.MaxRecords

@@ -3,8 +3,8 @@ package vm
 import (
 	"strings"
 
-	"github.com/go-quickjs/go-quickjs/internal/ucd"
-	"github.com/go-quickjs/go-quickjs/internal/wtf8"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ucd"
+	"github.com/darrenoakey/uiproof-quickjs/internal/wtf8"
 )
 
 // The case conversions' data is package ucd's, at its Unicode version

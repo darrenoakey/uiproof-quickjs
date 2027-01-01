@@ -1,6 +1,6 @@
 package vm
 
-import "github.com/go-quickjs/go-quickjs/internal/bytecode"
+import "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 
 // Realms.
 //
@@ -243,3 +243,13 @@ func (r *Runtime) protoForNewTarget(newTarget *Object, fallback *Object) (*Objec
 	}
 	return r.counterpart(r.Realm, re, fallback), nil
 }
+
+// SetAfterEvaluate marks a newly created realm as owning its own microtask
+// queue. The host sets this before executing any script in the realm.
+func (re *Realm) SetAfterEvaluate() {
+	re.afterEvaluate = true
+	re.agent.afterEvaluateEnabled = true
+}
+
+// AfterEvaluate reports whether the realm has an explicit microtask queue.
+func (re *Realm) AfterEvaluate() bool { return re.afterEvaluate }

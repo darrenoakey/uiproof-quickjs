@@ -2,7 +2,7 @@
 
 package opt
 
-import wjit "github.com/go-quickjs/go-quickjs/wasm/internal/jit"
+import wjit "github.com/darrenoakey/uiproof-quickjs/wasm/internal/jit"
 
 // genScratch is the lowering's part of a workspace: none without a
 // lowering.

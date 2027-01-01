@@ -3,7 +3,7 @@ package worker
 import (
 	"time"
 
-	"github.com/go-quickjs/go-quickjs/internal/spanclock"
+	"github.com/darrenoakey/uiproof-quickjs/internal/spanclock"
 )
 
 // clock is the time from some moment of the process's, read from a clock

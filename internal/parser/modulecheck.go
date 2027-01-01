@@ -1,6 +1,6 @@
 package parser
 
-import "github.com/go-quickjs/go-quickjs/internal/ast"
+import "github.com/darrenoakey/uiproof-quickjs/internal/ast"
 
 // checkModule reports the early errors particular to a module's top level,
 // once all of it is read.

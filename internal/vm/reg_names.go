@@ -1,6 +1,6 @@
 package vm
 
-import "github.com/go-quickjs/go-quickjs/internal/bytecode"
+import "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 
 // regUpvalCheck is get_upval_check, set_upval_check.
 func (r *Runtime) regUpvalCheck(f *frame, w bytecode.RInstr, regs *[1 << 16]Value) error {

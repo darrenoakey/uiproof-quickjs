@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/go-quickjs/go-quickjs"
+	"github.com/darrenoakey/uiproof-quickjs"
 )
 
 // evalString evaluates src and returns its value's string form.

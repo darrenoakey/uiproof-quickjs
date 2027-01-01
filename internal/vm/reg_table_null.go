@@ -1,6 +1,6 @@
 package vm
 
-import "github.com/go-quickjs/go-quickjs/internal/bytecode"
+import "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 
 func init() {
 	regTable[bytecode.RJNull], regSlowTable[bytecode.RJNull] = rhNull, rsNull

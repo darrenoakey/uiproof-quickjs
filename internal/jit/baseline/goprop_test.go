@@ -5,7 +5,7 @@ package baseline
 import (
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // TestTypedMakesNoScriptCall holds that typed code has Go make no read or

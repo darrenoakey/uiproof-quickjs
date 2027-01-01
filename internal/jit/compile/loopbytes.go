@@ -1,6 +1,6 @@
 package compile
 
-import "github.com/go-quickjs/go-quickjs/internal/bytecode"
+import "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 
 // RegBytes is, by register pc of rc, the bytes of V8's bytecode estimated
 // for rc's instructions before it, operation by operation as InlineSize

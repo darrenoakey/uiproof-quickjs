@@ -5,8 +5,8 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/go-quickjs/go-quickjs/internal/regexp"
-	"github.com/go-quickjs/go-quickjs/internal/wtf8"
+	"github.com/darrenoakey/uiproof-quickjs/internal/regexp"
+	"github.com/darrenoakey/uiproof-quickjs/internal/wtf8"
 )
 
 // Replaces and global matches by a RegExp whose methods are the built-ins'

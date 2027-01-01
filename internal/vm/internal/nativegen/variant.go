@@ -3,7 +3,7 @@ package nativegen
 import (
 	"slices"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // variant is a native dispatcher of an architecture: a table over the

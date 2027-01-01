@@ -1,6 +1,6 @@
 package vm
 
-import "github.com/go-quickjs/go-quickjs/internal/bytecode"
+import "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 
 // The handlers of the operations of no hot loop -- declarations, classes,
 // destructuring, generators, with, eval (bytecode.ROp.Cold) -- each a

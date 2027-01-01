@@ -1,4 +1,4 @@
-module github.com/go-quickjs/go-quickjs
+module github.com/darrenoakey/uiproof-quickjs
 
 go 1.25.0
 

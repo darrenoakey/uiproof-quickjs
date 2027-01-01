@@ -6,8 +6,8 @@ import (
 	"runtime"
 	"sync"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	"github.com/go-quickjs/go-quickjs/internal/jit/mir"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/mir"
 )
 
 // Compiling in the background, as V8's concurrent recompilation does

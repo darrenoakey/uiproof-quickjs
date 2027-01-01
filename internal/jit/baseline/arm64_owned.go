@@ -2,7 +2,7 @@
 
 package baseline
 
-import "github.com/go-quickjs/go-quickjs/internal/bytecode"
+import "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 
 // ownedCall is amd64's (amd64_owned.go).
 func (c *Compiler) ownedCall(pc int, w bytecode.RInstr, i int) {

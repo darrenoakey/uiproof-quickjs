@@ -1,3 +1,5 @@
+> This is the UIProof native-engine development fork of go-quickjs. See [UIPROOF_FORK.md](UIPROOF_FORK.md) for upstream credit, exact revision and scope. Original upstream documentation follows.
+
 # go-quickjs
 
 A JavaScript engine for Go, written in pure Go, with an interpreter of its

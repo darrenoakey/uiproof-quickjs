@@ -6,7 +6,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	a64 "github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
+	a64 "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
 )
 
 // A stamped template's hot code is one of the compiler's own sequences

@@ -14,8 +14,8 @@ package parser
 import (
 	"fmt"
 
-	"github.com/go-quickjs/go-quickjs/internal/ast"
-	"github.com/go-quickjs/go-quickjs/internal/lexer"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ast"
+	"github.com/darrenoakey/uiproof-quickjs/internal/lexer"
 )
 
 // Error is a syntax error with source position information.
@@ -31,6 +31,8 @@ func (e *Error) Error() string {
 
 // Options configures a parse.
 type Options struct {
+	// SourceSpans records actual consumed token ranges for coverage.
+	SourceSpans bool
 	// Module parses the input as an ECMAScript module, which implies strict
 	// mode and permits import/export declarations.
 	Module bool
@@ -75,7 +77,8 @@ type Options struct {
 
 // parser holds the state of one parse.
 type parser struct {
-	lex *lexer.Lexer
+	lex   *lexer.Lexer
+	spans map[ast.Node]ast.SourceSpan
 	// tok is the current token; the parser always has exactly one token of
 	// lookahead available.
 	tok lexer.Token
@@ -368,6 +371,9 @@ func Parse(src string, opts Options) (prog *ast.Program, err error) {
 		evalCode:         opts.Eval,
 		paramsEnd:        opts.ParamsEnd,
 	}
+	if opts.SourceSpans {
+		p.spans = make(map[ast.Node]ast.SourceSpan)
+	}
 	if opts.FunctionBody {
 		p.bodyEnd = len(src) - len("})")
 	}
@@ -411,10 +417,11 @@ func Parse(src string, opts Options) (prog *ast.Program, err error) {
 	}
 	p.checkPatternOnly()
 	program := &ast.Program{
-		Body:   body,
-		Strict: p.strict,
-		Module: p.module,
-		Idents: p.nodes.nIdents,
+		Body:        body,
+		Strict:      p.strict,
+		Module:      p.module,
+		Idents:      p.nodes.nIdents,
+		SourceSpans: p.spans,
 	}
 	// The whole source has been read, so the comments are its last.
 	if url, mapURL := p.lex.SourceURL(), p.lex.SourceMapURL(); url != "" || mapURL != "" {
@@ -860,4 +867,20 @@ func (p *parser) restoreContext(c funcContext) {
 	p.allowSuperProp, p.allowSuperCall = c.allowSuperProp, c.allowSuperCall
 	p.allowNewTarget, p.noArguments = c.allowNewTarget, c.noArguments
 	p.inParams, p.strict, p.labels = c.inParams, c.strict, c.labels
+}
+
+// rememberSpan records the exact token interval consumed in a grammar
+// production, never inferring an end from the next source line or statement.
+// A nested parenthesized production may encompass an existing node; keep the
+// widest positive consumed interval for that node.
+func (p *parser) rememberSpan(node ast.Node, start int) {
+	if p.spans == nil || node == nil || p.prevEnd <= start {
+		return
+	}
+	if before, ok := p.spans[node]; ok {
+		start = min(start, before.Start)
+		p.spans[node] = ast.SourceSpan{Start: start, End: max(p.prevEnd, before.End)}
+	} else {
+		p.spans[node] = ast.SourceSpan{Start: start, End: p.prevEnd}
+	}
 }

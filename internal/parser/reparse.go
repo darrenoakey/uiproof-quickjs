@@ -3,8 +3,8 @@ package parser
 import (
 	"sort"
 
-	"github.com/go-quickjs/go-quickjs/internal/ast"
-	"github.com/go-quickjs/go-quickjs/internal/lexer"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ast"
+	"github.com/darrenoakey/uiproof-quickjs/internal/lexer"
 )
 
 func init() { ast.ParseFunction = ParseFunction }

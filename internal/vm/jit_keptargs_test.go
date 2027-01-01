@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	jitcompile "github.com/go-quickjs/go-quickjs/internal/jit/compile"
+	jitcompile "github.com/darrenoakey/uiproof-quickjs/internal/jit/compile"
 )
 
 // keptArgsSrc are functions that forward their arguments and give them to

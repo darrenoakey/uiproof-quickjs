@@ -3,10 +3,10 @@ package compiler
 import (
 	"fmt"
 
-	"github.com/go-quickjs/go-quickjs/internal/ast"
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	"github.com/go-quickjs/go-quickjs/internal/compiler/regcomp"
-	"github.com/go-quickjs/go-quickjs/internal/fold"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ast"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/compiler/regcomp"
+	"github.com/darrenoakey/uiproof-quickjs/internal/fold"
 )
 
 // compileStatements compiles a statement list, hoisting the function
@@ -27,6 +27,11 @@ func (c *compiler) compileStatements(body []ast.Stmt) {
 // (compileDropped), as V8 drops what follows such a statement. It leaves
 // c.leaves saying whether the list is always left so.
 func (c *compiler) compileList(body []ast.Stmt) {
+	oldLast := c.coverageLast
+	if c.opts.Debug {
+		c.coverageLast = coverageMappedLast(body)
+	}
+	defer func() { c.coverageLast = oldLast }()
 	dead := false
 	for _, s := range body {
 		if dead {
@@ -46,6 +51,8 @@ func (c *compiler) compileList(body []ast.Stmt) {
 // the function's whatever runs. Its eval scopes and the places a debugger
 // stops at are dropped, as the register form compiles none of it.
 func (c *compiler) compileDropped(f func()) {
+	c.coverageDropped++
+	defer func() { c.coverageDropped-- }()
 	scopes := len(c.fn.EvalScopes)
 	stmts := 0
 	if c.fn.Debug != nil {
@@ -407,6 +414,8 @@ func (c *compiler) compileStatement(s ast.Stmt) {
 	defer func() { c.leaves = fold.Leaves(s, c.leaves) }()
 	if c.opts.Debug {
 		c.debugStatement(s)
+		c.coverageContinuation(s)
+		c.coverageStatementBranches(s)
 	} else if regcomp.StressMark != nil {
 		c.stressStatement(s)
 	}
@@ -706,7 +715,7 @@ func (c *compiler) compileIf(n *ast.IfStmt) {
 	}
 	// if (test) break; is the condition's own jumps, to where the break goes,
 	// when the break has nothing to undo on its way: so is a continue.
-	if n.Alt == nil {
+	if n.Alt == nil && !c.opts.Debug {
 		if i, _ := c.bareJumpTarget(n.Cons); i >= 0 {
 			c.compileTest(n.Test)
 			c.leaves = false
@@ -858,7 +867,13 @@ func (c *compiler) compileForIn(n *ast.ForInStmt) {
 	}
 	c.compileExpr(n.Right)
 	c.pushExit(exitCursor)
-	c.compileForBody(n.Left, n.Body)
+	if c.opts.Debug && coverageStaticNullForIn(n) {
+		c.coverageDropped++
+		c.compileForBody(n.Left, n.Body)
+		c.coverageDropped--
+	} else {
+		c.compileForBody(n.Left, n.Body)
+	}
 	c.popExit()
 }
 
@@ -1083,6 +1098,7 @@ func (l *loopCtx) named(label string) bool {
 // A finally clause has to run however the protected block finished
 // (compileTryFinally).
 func (c *compiler) compileTry(n *ast.TryStmt) {
+	c.coverageFinally(n)
 	if n.Finally == nil {
 		c.compileTryCatch(n)
 		return
@@ -1146,6 +1162,7 @@ func (c *compiler) compileTryCatch(n *ast.TryStmt) {
 	c.handlerDepth--
 
 	c.beginScope()
+	c.coverageMark(n.Catch)
 	if n.Catch.Param != nil {
 		c.bindCatchParam(n.Catch, n.Catch.Param)
 	}
@@ -1195,8 +1212,17 @@ func (c *compiler) compileSwitch(n *ast.SwitchStmt) {
 			c.compileExpr(cs.Test)
 		}
 	}
-	for _, cs := range n.Cases {
-		c.compileList(cs.Body)
+	var duplicates map[int]bool
+	if c.opts.Debug && c.coverageDropped == 0 {
+		duplicates = coverageSwitchDuplicates(n)
+	}
+	for i := range n.Cases {
+		if duplicates[i] {
+			c.recordCoverage(&n.Cases[i], "branch-raw")
+		} else {
+			c.coverageMark(&n.Cases[i])
+		}
+		c.compileList(n.Cases[i].Body)
 	}
 
 	c.popLoop()

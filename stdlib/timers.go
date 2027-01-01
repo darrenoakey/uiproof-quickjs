@@ -1,7 +1,7 @@
 package stdlib
 
 import (
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // Timers installs setTimeout, setInterval, their clear counterparts and

@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // lineSource is where the prompt's lines come from: a terminal, edited as it

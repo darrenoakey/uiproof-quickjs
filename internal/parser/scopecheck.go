@@ -1,6 +1,6 @@
 package parser
 
-import "github.com/go-quickjs/go-quickjs/internal/ast"
+import "github.com/darrenoakey/uiproof-quickjs/internal/ast"
 
 // defaultBindingName is the binding `export default function () {}`
 // declares, a name no identifier can spell.

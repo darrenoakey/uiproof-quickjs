@@ -9,7 +9,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/go-quickjs/go-quickjs/internal/spanclock"
+	"github.com/darrenoakey/uiproof-quickjs/internal/spanclock"
 	_ "unsafe" // linkname
 )
 

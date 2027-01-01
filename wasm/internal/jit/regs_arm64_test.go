@@ -3,7 +3,7 @@ package jit
 import (
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
 )
 
 // The code writes no register the execution boundary forbids (SP, FP X29,

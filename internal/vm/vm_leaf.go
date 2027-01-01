@@ -1,6 +1,6 @@
 package vm
 
-import "github.com/go-quickjs/go-quickjs/internal/bytecode"
+import "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 
 // leafKind is the leaf cl's register code is (bytecode.RegCode.Leaf), once
 // the code is the closure's (regOf, regBindPlan), whose tables then have

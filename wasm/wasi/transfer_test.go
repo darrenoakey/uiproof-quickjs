@@ -6,7 +6,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/wasm"
+	"github.com/darrenoakey/uiproof-quickjs/wasm"
 )
 
 // TestWriteCountFitsU32 checks that a write whose iovecs name more than a

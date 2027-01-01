@@ -5,7 +5,7 @@ import (
 	"errors"
 	"sync"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // Messaging: structuredClone, the ports of a MessageChannel, and

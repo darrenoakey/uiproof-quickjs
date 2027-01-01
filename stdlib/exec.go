@@ -9,7 +9,7 @@ import (
 	"runtime"
 	"time"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // Run describes the programs a script may start.

@@ -1,8 +1,8 @@
 package main
 
 import (
-	. "github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
-	rd "github.com/go-quickjs/go-quickjs/wasm/internal/engine/internal/regdef"
+	. "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
+	rd "github.com/darrenoakey/uiproof-quickjs/wasm/internal/engine/internal/regdef"
 )
 
 // The reference and GC operations on arm64, as amd64's (amd64_gc.go).

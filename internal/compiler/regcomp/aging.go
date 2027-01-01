@@ -5,7 +5,7 @@ import (
 	"sync"
 	"weak"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // ASTGroup is the functions of one compile whose ASTs are let go of

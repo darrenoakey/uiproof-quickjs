@@ -1,6 +1,6 @@
 package nativegen
 
-import . "github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
+import . "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
 
 // The native initializer, as amd64's (amd64_init.go): its run, its ways
 // in from new_w and apply_args, and the forwarder's checks, in arm64's

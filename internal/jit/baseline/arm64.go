@@ -5,7 +5,7 @@ package baseline
 import (
 	"math"
 
-	a64 "github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
+	a64 "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
 )
 
 // The arm64 compiler's assembler and its names: the templates of

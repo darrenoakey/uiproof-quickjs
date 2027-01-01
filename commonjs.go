@@ -3,8 +3,8 @@ package quickjs
 import (
 	"strings"
 
-	"github.com/go-quickjs/go-quickjs/internal/ast"
-	"github.com/go-quickjs/go-quickjs/internal/parser"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ast"
+	"github.com/darrenoakey/uiproof-quickjs/internal/parser"
 )
 
 // CommonJSExports reads CommonJS source for the names it exports, without

@@ -51,11 +51,11 @@ import (
 	// on any machine, including one that keeps no zone files of its own.
 	_ "time/tzdata"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
-	"github.com/go-quickjs/go-quickjs/inspector"
-	"github.com/go-quickjs/go-quickjs/internal/jit"
-	"github.com/go-quickjs/go-quickjs/stdlib"
-	"github.com/go-quickjs/go-quickjs/wasm/wasmjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
+	"github.com/darrenoakey/uiproof-quickjs/inspector"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit"
+	"github.com/darrenoakey/uiproof-quickjs/stdlib"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/wasmjs"
 )
 
 // version is what --version reports. It is set from the build's own

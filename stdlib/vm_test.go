@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
-	"github.com/go-quickjs/go-quickjs/stdlib"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
+	"github.com/darrenoakey/uiproof-quickjs/stdlib"
 )
 
 // vmLines runs a script that imports node:vm as vm and logs a line a check,
@@ -227,4 +227,89 @@ func TestVMRespectsNoCodeGeneration(t *testing.T) {
 	if err != nil || v.String() != "EvalError" {
 		t.Errorf("result = %v, %v", v, err)
 	}
+}
+
+// TestVMAfterEvaluateKeepsOuterJobsOut pins the UIProof step boundary:
+// a bound realm drains its own promise continuations including awaits,
+// while callbacks created in the outer host remain on the outer queue.
+func TestVMAfterEvaluateKeepsOuterJobsOut(t *testing.T) {
+	checkLines(t, vmLines(t, `
+		const seen = [];
+		const ctx = vm.createContext({ seen, outer: () => seen.push("outer callback") }, {microtaskMode: "afterEvaluate"});
+		Promise.resolve().then(() => seen.push("outer first"));
+		vm.runInContext("Promise.resolve().then(() => seen.push('inner')); Promise.resolve().then(outer); (async () => { await 1; seen.push('await'); })()", ctx);
+		console.log(seen.join(","));
+		Promise.resolve().then(() => console.log(seen.join(",")));
+	`), "inner,await", "inner,await,outer first,outer callback")
+}
+
+// Settling a promise owned by one explicitly drained realm while evaluating
+// another must not evaluate the first realm's continuation.
+func TestVMAfterEvaluateDoesNotDrainAnotherRealm(t *testing.T) {
+	checkLines(t, vmLines(t, `
+		const seen = [];
+		const first = vm.createContext({ seen }, {microtaskMode: "afterEvaluate"});
+		const settle = vm.runInContext("let resolve; const pending = new Promise(r => resolve = r); pending.then(() => seen.push('first')); resolve", first);
+		const second = vm.createContext({ seen, settle }, {microtaskMode: "afterEvaluate"});
+		vm.runInContext("settle(); Promise.resolve().then(() => seen.push('second'))", second);
+		console.log(seen.join(","));
+		vm.runInContext("", first);
+		console.log(seen.join(","));
+	`), "second", "second,first")
+}
+
+// A forwarding reaction with no fulfillment handler uses the alternate
+// handler realm. The actual selected fulfillment handler remains absent.
+func TestVMAfterEvaluateReactionFallback(t *testing.T) {
+	checkLines(t, vmLines(t, `
+		const seen = [];
+		const first = vm.createContext({ seen }, {microtaskMode: "afterEvaluate"});
+		const p = vm.runInContext("let settle; const pending = new Promise(r => settle = r); ({pending, settle})", first);
+		const second = vm.createContext({ seen, p }, {microtaskMode: "afterEvaluate"});
+		vm.runInContext("p.pending.then(undefined, () => {}).then(() => seen.push('forwarded'))", second);
+		p.settle();
+		console.log(seen.join(",") || "pending");
+		vm.runInContext("", first);
+		console.log(seen.join(",") || "pending");
+		vm.runInContext("", second);
+		console.log(seen.join(",") || "pending");
+	`), "pending", "pending", "forwarded")
+}
+
+// The thenable's handler realm owns the adoption job and its resolvers.
+func TestVMAfterEvaluateForeignThenable(t *testing.T) {
+	checkLines(t, vmLines(t, `
+		const seen = [];
+		const foreign = vm.createContext({ seen }, {microtaskMode: "afterEvaluate"});
+		const thenable = vm.runInContext("({then(resolve) { seen.push(resolve instanceof Function ? 'foreign' : 'wrong'); resolve(7); }})", foreign);
+		const bound = vm.createContext({ seen, thenable }, {microtaskMode: "afterEvaluate"});
+		vm.runInContext("Promise.resolve(thenable).then(v => seen.push(String(v)))", bound);
+		console.log(seen.join(",") || "pending");
+		vm.runInContext("", foreign);
+		console.log(seen.join(","));
+		vm.runInContext("", bound);
+		console.log(seen.join(","));
+	`), "pending", "foreign", "foreign,7")
+}
+
+// This oracle was observed under Node v24.24.0. A normal script throw
+// leaves private jobs pending. A private timeout retires only that queue,
+// preserving shared jobs and other private realms.
+func TestVMAfterEvaluateTimeoutRetiresOnlyItsQueue(t *testing.T) {
+	checkLines(t, vmLines(t, `
+		const seen = [];
+		const first = vm.createContext({seen}, {microtaskMode:"afterEvaluate"});
+		try { vm.runInContext("Promise.resolve().then(()=>seen.push('queued')); throw Error('x')", first) } catch {}
+		console.log(JSON.stringify(seen));
+		vm.runInContext("seen.push('next')", first);
+		console.log(JSON.stringify(seen));
+		const second = vm.createContext({seen}, {microtaskMode:"afterEvaluate"});
+		const settle = vm.runInContext("let resolve;const p=new Promise(x=>resolve=x);p.then(()=>seen.push('other-private'));resolve", second);
+		settle();
+		Promise.resolve().then(()=>seen.push("shared"));
+		try { vm.runInContext("Promise.resolve().then(()=>{while(true){}});Promise.resolve().then(()=>seen.push('discard'))", first, {timeout:20}) } catch(e) { console.log(e.code) }
+		vm.runInContext("", second);
+		vm.runInContext("", first);
+		Promise.resolve().then(()=>console.log(JSON.stringify(seen)));
+	`), `[]`, `["next","queued"]`, "ERR_SCRIPT_EXECUTION_TIMEOUT", `["next","queued","other-private","shared"]`)
 }

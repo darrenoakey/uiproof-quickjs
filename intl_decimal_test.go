@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // TestIntlNumericStringExtremes pins how Intl.NumberFormat takes a numeric

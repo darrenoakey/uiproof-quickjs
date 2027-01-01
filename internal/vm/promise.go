@@ -101,8 +101,12 @@ func (r *Runtime) awaitValue(v Value, g *generator, k awaitKind) {
 // says, with what the awaited promise settled to. It is a job of its own
 // kind, which holds what it needs rather than a function that would.
 func (r *Runtime) enqueueAwait(ctx Value, g *generator, k awaitKind, v Value, rejected bool) {
+	owner := r.Realm
+	if r.afterEvaluateEnabled && g != nil && g.cl != nil && g.cl.realm != nil {
+		owner = g.cl.realm
+	}
 	r.microtasks = append(r.microtasks, job{
-		realm: r.Realm, ctx: ctx, gen: g, value: v, await: k, rejected: rejected,
+		realm: owner, queue: microtaskQueue(owner), ctx: ctx, gen: g, value: v, await: k, rejected: rejected,
 	})
 }
 
@@ -231,7 +235,7 @@ func (r *Runtime) resolvePromise(o *Object, v Value) {
 		if isCallable(then) {
 			// Adopting a thenable happens in a job, not synchronously, so that
 			// the ordering guarantee holds for it too.
-			r.enqueueJob(func() {
+			r.enqueueJobFor(r.asyncCtx, r.microtaskRealm(then), func() {
 				resolveFn, rejectFn := r.resolvingFunctions(o)
 				if _, err := r.call(then, v, []Value{Obj(resolveFn), Obj(rejectFn)}); err != nil {
 					// The throw is only heard if the thenable had not already
@@ -336,10 +340,11 @@ func (r *Runtime) enqueueReaction(p *promiseData, rc reaction) {
 		return
 	}
 	rejected, handler, result, cap := state == promiseRejected, rc.onFulfilled, rc.result, rc.cap
+	secondary := rc.onRejected
 	if rejected {
-		handler = rc.onRejected
+		handler, secondary = rc.onRejected, rc.onFulfilled
 	}
-	r.enqueueJobIn(rc.ctx, func() {
+	r.enqueueJobFor(rc.ctx, r.microtaskRealm(handler, secondary), func() {
 		if !isCallable(handler) {
 			// Without a handler the outcome passes straight through, which is
 			// what makes a then chain propagate a rejection.
@@ -420,7 +425,40 @@ func (r *Runtime) enqueueJob(fn func()) {
 
 // enqueueJobIn adds a microtask that runs in the async context ctx.
 func (r *Runtime) enqueueJobIn(ctx Value, fn func()) {
-	r.microtasks = append(r.microtasks, job{run: fn, realm: r.Realm, ctx: ctx})
+	r.enqueueJobFor(ctx, r.Realm, fn)
+}
+
+// microtaskRealm implements the promise-job callback realm selection. A
+// callable from outside an afterEvaluate realm belongs to the outside queue
+// even when a promise settles inside it. A revoked proxy cannot provide a
+// realm; use the current realm, and the callback itself will still throw.
+func (r *Runtime) microtaskRealm(handlers ...Value) *Realm {
+	if !r.afterEvaluateEnabled {
+		return r.Realm
+	}
+	// V8 ExtractHandlerContext(primary, secondary) selects the primary
+	// callback realm, then the alternate handler, then current context.
+	for _, fn := range handlers {
+		if isCallable(fn) {
+			if re, err := r.functionRealm(fn.Object()); err == nil && re != nil {
+				return re
+			}
+		}
+	}
+	return r.Realm
+}
+
+// microtaskQueue distinguishes an explicitly drained realm from the default
+// shared queue. The execution realm is separate from queue ownership.
+func microtaskQueue(re *Realm) *Realm {
+	if re != nil && re.afterEvaluate {
+		return re
+	}
+	return nil
+}
+
+func (r *Runtime) enqueueJobFor(ctx Value, owner *Realm, fn func()) {
+	r.microtasks = append(r.microtasks, job{run: fn, realm: owner, queue: microtaskQueue(owner), ctx: ctx})
 }
 
 // job is a queued microtask, the realm that queued it, which it runs in --
@@ -434,6 +472,7 @@ func (r *Runtime) enqueueJobIn(ctx Value, fn func()) {
 type job struct {
 	run      func()
 	realm    *Realm
+	queue    *Realm // nil is the normal shared queue
 	ctx      Value
 	gen      *generator
 	value    Value
@@ -478,7 +517,7 @@ func (r *Runtime) DrainJobs() error {
 	if r.stopped != nil {
 		return r.stopped
 	}
-	if r.frameDepth == 0 && r.HasPendingJobs() {
+	if r.frameDepth == 0 && r.HasSharedJobs() {
 		r.turnStarts()
 	}
 	for {
@@ -489,7 +528,7 @@ func (r *Runtime) DrainJobs() error {
 		// of its own, and one queued by the collector between turns has no
 		// other moment to run. It may queue more.
 		r.runCleanups()
-		if r.HasPendingJobs() {
+		if r.HasSharedJobs() {
 			continue
 		}
 		// What another goroutine finished for the runtime is a task: it runs
@@ -500,7 +539,7 @@ func (r *Runtime) DrainJobs() error {
 		if err != nil {
 			return err
 		}
-		if !ran && !r.HasPendingJobs() {
+		if !ran && !r.HasSharedJobs() {
 			break
 		}
 	}
@@ -526,10 +565,89 @@ func (r *Runtime) DrainJobs() error {
 // runMicrotasks runs queued microtasks until none remain, or an interrupt
 // stops them.
 func (r *Runtime) runMicrotasks() error {
-	for r.jobHead < len(r.microtasks) {
-		j := r.microtasks[r.jobHead]
-		r.microtasks[r.jobHead] = job{}
-		r.jobHead++
+	return r.runMicrotasksFor(nil)
+}
+
+// DrainRealmJobs runs only this explicitly-owned queue. It cannot release
+// outer-realm jobs, host tasks, or unhandled-rejection reporting while the
+// surrounding JS turn is still executing. Used at vm's afterEvaluate edge.
+func (r *Runtime) DrainRealmJobs(re *Realm) error {
+	if re == nil || !re.afterEvaluate {
+		return nil
+	}
+	defer r.hostLeave(r.frameDepth)
+	if r.stopped != nil {
+		return r.stopped
+	}
+	direct := !r.Running()
+	if direct && r.nextMicrotask(re) >= 0 {
+		r.turnStarts()
+	}
+	if err := r.runMicrotasksFor(re); err != nil {
+		return err
+	}
+	if direct {
+		// The direct private turn is over; release kept values and
+		// returned frames without draining shared or host jobs.
+		r.endTurn()
+	}
+	return nil
+}
+
+// DiscardRealmJobs retires only the interrupted afterEvaluate queue. V8
+// drops that private timeout's remaining jobs while preserving every other
+// context's queue. Ordinary script throws do not call this method.
+func (r *Runtime) DiscardRealmJobs(re *Realm) {
+	if re == nil || !re.afterEvaluate {
+		return
+	}
+	at := r.jobHead
+	for i := r.jobHead; i < len(r.microtasks); i++ {
+		if r.microtasks[i].queue != re {
+			r.microtasks[at] = r.microtasks[i]
+			at++
+		}
+	}
+	clear(r.microtasks[at:])
+	r.microtasks = r.microtasks[:at]
+	if r.jobHead == len(r.microtasks) {
+		r.microtasks, r.jobHead = r.microtasks[:0], 0
+	}
+	// Direct host calls have no live outer turn; retire the timed-out
+	// private turn's kept values and returned slots.
+	if !r.Running() {
+		r.endTurn()
+	}
+}
+
+// nextMicrotask selects the next job of one queue without disturbing other
+// queues. On an ordinary runtime the first job is the default queue.
+func (r *Runtime) nextMicrotask(queue *Realm) int {
+	for i := r.jobHead; i < len(r.microtasks); i++ {
+		if r.microtasks[i].queue == queue {
+			return i
+		}
+	}
+	return -1
+}
+
+func (r *Runtime) runMicrotasksFor(queue *Realm) error {
+	for {
+		i := r.nextMicrotask(queue)
+		if i < 0 {
+			break
+		}
+		j := r.microtasks[i]
+		if i == r.jobHead {
+			r.microtasks[i] = job{}
+			r.jobHead++
+		} else {
+			// A private queue can have jobs interleaved with the default
+			// queue. Remove the chosen job, preserving the others' order.
+			copy(r.microtasks[i:], r.microtasks[i+1:])
+			r.microtasks[len(r.microtasks)-1] = job{}
+			r.microtasks = r.microtasks[:len(r.microtasks)-1]
+		}
 		if r.jobHead == len(r.microtasks) {
 			// The queue is empty, and is filled again from its start.
 			r.microtasks, r.jobHead = r.microtasks[:0], 0
@@ -552,6 +670,9 @@ func (r *Runtime) runMicrotasks() error {
 
 // HasPendingJobs reports whether any microtask is queued.
 func (r *Runtime) HasPendingJobs() bool { return r.jobHead < len(r.microtasks) }
+
+// HasSharedJobs reports whether a job can run in the normal host turn.
+func (r *Runtime) HasSharedJobs() bool { return r.nextMicrotask(nil) >= 0 }
 
 // promiseThen registers a reaction and returns the promise it resolves.
 func (r *Runtime) promiseThen(o *Object, onFulfilled, onRejected Value) *Object {

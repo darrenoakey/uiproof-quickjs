@@ -1,8 +1,8 @@
 package compiler
 
 import (
-	"github.com/go-quickjs/go-quickjs/internal/ast"
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ast"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // Tail calls.
@@ -52,10 +52,13 @@ func (c *compiler) compileTailExpr(e ast.Expr) {
 		c.tailCall = saved
 	case *ast.Conditional:
 		c.compileTest(n.Test)
+		c.coverageMark(n.Cons)
 		c.compileTailExpr(n.Cons)
+		c.coverageMark(n.Alt)
 		c.compileTailExpr(n.Alt)
 	case *ast.Logical:
 		c.compileExpr(n.Left)
+		c.coverageMark(n.Right)
 		c.compileTailExpr(n.Right)
 	case *ast.Sequence:
 		for i, x := range n.Exprs {

@@ -1,6 +1,6 @@
 package regcomp
 
-import "github.com/go-quickjs/go-quickjs/internal/bytecode"
+import "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 
 // leafOf sets rc's Leaf -- which of the bodies bytecode.LeafKind names
 // fn's register code is, or LeafNone -- and, for a pure one, its PureTail

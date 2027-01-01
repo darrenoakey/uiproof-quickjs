@@ -18,7 +18,7 @@ type Layout struct {
 	Consts  map[string]uint64
 }
 
-const layoutHelper = "github.com/go-quickjs/go-quickjs/internal/vm/internal/regexpgen/cmd/layout"
+const layoutHelper = "github.com/darrenoakey/uiproof-quickjs/internal/vm/internal/regexpgen/cmd/layout"
 
 // ReadLayout runs the layout helper with quickjs_nativelayout and tags.
 func ReadLayout(tags []string) (*Layout, error) {

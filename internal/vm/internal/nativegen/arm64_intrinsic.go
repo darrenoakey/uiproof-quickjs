@@ -1,8 +1,8 @@
 package nativegen
 
 import (
-	. "github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
-	"github.com/go-quickjs/go-quickjs/internal/jit/stringunit"
+	. "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/stringunit"
 )
 
 // strIntrinsic is amd64's (amd64_intrinsic.go): call_method_w's call of

@@ -1,6 +1,6 @@
 package engine
 
-import "github.com/go-quickjs/go-quickjs/wasm/internal/module"
+import "github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 
 // indirectChecksType reports whether call_indirect of type typeIndex through
 // table must check the type of the function it finds: whether the table's

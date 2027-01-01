@@ -1,6 +1,6 @@
 package decoder
 
-import "github.com/go-quickjs/go-quickjs/wasm/internal/module"
+import "github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 
 // Stream decodes and validates a module as its bytes arrive: each section
 // once all of it is there, and in the code section each function body as it

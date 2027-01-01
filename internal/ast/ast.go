@@ -41,6 +41,9 @@ type Program struct {
 	// Comments are what the source's //# sourceURL= and
 	// //# sourceMappingURL= comments say, and nil when it has neither.
 	Comments *SourceComments
+	// SourceSpans optionally records exact parser-consumed byte ranges,
+	// for native execution coverage. It is absent in ordinary parsing.
+	SourceSpans map[Node]SourceSpan
 }
 
 // SourceComments are what a source's //# sourceURL= and
@@ -49,6 +52,9 @@ type Program struct {
 type SourceComments struct {
 	SourceURL, SourceMapURL string
 }
+
+// SourceSpan is a half-open interval in the unchanged source text.
+type SourceSpan struct{ Start, End int }
 
 func (p *Program) Pos() int { return p.Start }
 
@@ -457,15 +463,17 @@ type Spread struct {
 
 // Yield is `yield` or `yield*`.
 type Yield struct {
-	Arg      Expr // nil for a bare `yield`
-	Delegate bool
-	Start    int
+	Continuation int  // exact producer-style position after a following semicolon
+	Arg          Expr // nil for a bare `yield`
+	Delegate     bool
+	Start        int
 }
 
 // Await is `await arg`.
 type Await struct {
-	Arg   Expr
-	Start int
+	Continuation int // exact producer-style position after a following semicolon
+	Arg          Expr
+	Start        int
 }
 
 // ---------------------------------------------------------------------------
@@ -661,12 +669,15 @@ type CatchClause struct {
 	Start int
 }
 
+func (n *CatchClause) Pos() int { return n.Start }
+
 // TryStmt is `try`/`catch`/`finally`.
 type TryStmt struct {
-	Block   []Stmt
-	Catch   *CatchClause
-	Finally []Stmt // nil if there is no finally block
-	Start   int
+	Block                    []Stmt
+	Catch                    *CatchClause
+	Finally                  []Stmt // nil if there is no finally block
+	FinallyStart, FinallyEnd int    // exact finally source range
+	Start                    int
 	// Inline marks a try the compiler makes for a scope with using
 	// declarations: its block is the scope's own statements, already hoisted,
 	// and compiled in the scope rather than a new one.
@@ -690,6 +701,8 @@ type SwitchCase struct {
 	Body  []Stmt
 	Start int
 }
+
+func (n *SwitchCase) Pos() int { return n.Start }
 
 // SwitchStmt is `switch`.
 type SwitchStmt struct {

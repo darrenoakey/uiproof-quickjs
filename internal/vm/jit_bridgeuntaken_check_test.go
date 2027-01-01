@@ -5,7 +5,7 @@ package vm
 import (
 	"fmt"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/abi"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/abi"
 )
 
 // Every test of the package checks each call of Go that takes no level the

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	a64 "github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
+	a64 "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
 )
 
 // stampLayout is a layout of plausible offsets for the stamps' tests,

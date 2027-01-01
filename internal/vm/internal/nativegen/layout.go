@@ -36,7 +36,7 @@ type Layout struct {
 const layoutTag = "quickjs_nativelayout"
 
 // helper is the helper's package, which imports vm.
-const helper = "github.com/go-quickjs/go-quickjs/internal/vm/internal/nativegen/cmd/layout"
+const helper = "github.com/darrenoakey/uiproof-quickjs/internal/vm/internal/nativegen/cmd/layout"
 
 // wordSize is each target's word size, of the architectures whose
 // handlers are generated.

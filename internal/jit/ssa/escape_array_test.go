@@ -3,7 +3,7 @@ package ssa
 import (
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/ir"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ir"
 )
 
 func newArrayEscapeFunc(t *testing.T, noElems bool) (*Func, *Block, *FrameState) {

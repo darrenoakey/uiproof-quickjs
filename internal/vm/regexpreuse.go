@@ -3,7 +3,7 @@ package vm
 import (
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/regexp"
+	"github.com/darrenoakey/uiproof-quickjs/internal/regexp"
 )
 
 // A match's array that nothing but a local of the function that made it

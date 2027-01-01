@@ -5,8 +5,8 @@ import (
 	"strings"
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/jsnum"
-	"github.com/go-quickjs/go-quickjs/internal/wtf8"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jsnum"
+	"github.com/darrenoakey/uiproof-quickjs/internal/wtf8"
 )
 
 // JSON.stringify and JSON.parse.

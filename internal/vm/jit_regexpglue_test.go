@@ -15,9 +15,9 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	"github.com/go-quickjs/go-quickjs/internal/vm/internal/regexpgen"
-	"github.com/go-quickjs/go-quickjs/internal/vm/regexproutines"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/vm/internal/regexpgen"
+	"github.com/darrenoakey/uiproof-quickjs/internal/vm/regexproutines"
 )
 
 // TestRegExpRoutinesLinked fails where the binary's RegExp glue routines are not

@@ -2,7 +2,7 @@
 
 package opcode
 
-import "github.com/go-quickjs/go-quickjs/wasm/internal/module"
+import "github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 
 // The opcodes, each in its list's order.
 const (

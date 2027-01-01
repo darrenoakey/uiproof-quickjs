@@ -1,6 +1,6 @@
 package wasi
 
-import "github.com/go-quickjs/go-quickjs/wasm/internal/sysfs"
+import "github.com/darrenoakey/uiproof-quickjs/wasm/internal/sysfs"
 
 func argsGet(c *call, p []uint64) sysfs.Errno {
 	return c.putStrings(c.sc.Args, uint32(p[0]), uint32(p[1]))

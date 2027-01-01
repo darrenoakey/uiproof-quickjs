@@ -1,6 +1,6 @@
 package nativegen
 
-import "github.com/go-quickjs/go-quickjs/internal/bytecode"
+import "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 
 // The offsets the handlers read: the native context's (nc), the
 // frame record's (rec), and the other types' (off, size), from vm's

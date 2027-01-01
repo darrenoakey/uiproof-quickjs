@@ -2,7 +2,7 @@
 
 package jit
 
-import "github.com/go-quickjs/go-quickjs/wasm/internal/module"
+import "github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 
 // vkind is where an operand stack entry's value is.
 type vkind uint8

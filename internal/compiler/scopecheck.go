@@ -1,6 +1,6 @@
 package compiler
 
-import "github.com/go-quickjs/go-quickjs/internal/ast"
+import "github.com/darrenoakey/uiproof-quickjs/internal/ast"
 
 // The var/lexical conflict rule is the parser's (parser's checkScopes),
 // which reports a var that a lexical binding of a scope between it and its

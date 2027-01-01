@@ -11,8 +11,8 @@ import (
 	"os"
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/ast"
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ast"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // ResKind is what an identifier resolved to.
@@ -222,6 +222,9 @@ type recordRare struct {
 	// function's Debug.Statements, and whether it is a debugger statement
 	// (DebugMark).
 	debugs map[int32]DebugMark
+	// Coverage markers are separate from debugger positions and keyed
+	// by the actual AST node, preserving overlapping ranges.
+	covers map[ast.Node][]uint32
 	// unmarked are the lexical bindings the walk leaves out of their dead
 	// zone, nothing being able to see them there (its
 	// declareLexicalNameMarked). In a debugger's code, where every binding
@@ -281,6 +284,21 @@ func (r *Record) unmarked(slot uint32) bool { return r.read().unmarked[slot] }
 func (r *Record) debugAt(pos int32) (DebugMark, bool) {
 	m, ok := r.read().debugs[pos]
 	return m, ok
+}
+
+// coverageAt returns all pointers to the independent coverage catalog for
+// this exact AST node. Debug-instrumented code is not reparsed later.
+func (r *Record) coverageAt(node ast.Node) []uint32 { return r.read().covers[node] }
+
+func (r *Record) NoteCoverage(node ast.Node, index uint32) {
+	if r == nil {
+		return
+	}
+	rare := r.rareOf()
+	if rare.covers == nil {
+		rare.covers = map[ast.Node][]uint32{}
+	}
+	rare.covers[node] = append(rare.covers[node], index)
 }
 
 // rareOf is r's rare part, made on its first use.

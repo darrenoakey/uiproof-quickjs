@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/baseline"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/baseline"
 )
 
 // TestBaselineReusedCompilerSameCode compiles functions of every shape of

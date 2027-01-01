@@ -3,7 +3,7 @@ package ssa
 import (
 	"testing"
 
-	jitcompile "github.com/go-quickjs/go-quickjs/internal/jit/compile"
+	jitcompile "github.com/darrenoakey/uiproof-quickjs/internal/jit/compile"
 )
 
 type sharedCallFeedback struct {

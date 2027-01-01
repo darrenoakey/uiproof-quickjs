@@ -1,6 +1,6 @@
 package vm
 
-import "github.com/go-quickjs/go-quickjs/internal/bytecode"
+import "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 
 // vm_leaf_pure.go's, from the evaluation of a pure body on, in a file of
 // its own after the layout lock's pad PC (vm_leaf_pure_a_layoutpad.go), so

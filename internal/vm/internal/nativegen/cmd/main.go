@@ -12,7 +12,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/go-quickjs/go-quickjs/internal/vm/internal/nativegen"
+	"github.com/darrenoakey/uiproof-quickjs/internal/vm/internal/nativegen"
 )
 
 func main() {

@@ -1,6 +1,6 @@
 package nativegen
 
-import . "github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
+import . "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
 
 // mapStep is amd64's step of a Map or Set iterator (amd64_map.go).
 func (g *armGen) mapStep() {

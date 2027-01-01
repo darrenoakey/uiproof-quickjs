@@ -3,7 +3,7 @@ package stdlib
 import (
 	"time"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // What the standard library holds for a script is released as the runtime

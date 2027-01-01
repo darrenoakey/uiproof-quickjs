@@ -1,6 +1,6 @@
 package regcomp
 
-import "github.com/go-quickjs/go-quickjs/internal/bytecode"
+import "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 
 // The locals that hold their values alone: the interpreter and the JIT
 // give back a BigInt such a local held when it is assigned the next result
