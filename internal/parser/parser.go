@@ -773,7 +773,11 @@ func (p *parser) parseDirectivePrologue(end stmtListEnd) {
 		lit := p.nodes.str(tok.Value, tok.Pos)
 		expr := p.parseExprFrom(lit)
 		p.semicolon()
-		p.nodes.stmts.add(p.exprStatement(expr, tok.Pos))
+		stmt := p.exprStatement(expr, tok.Pos)
+		// The prologue creates statements outside parseStatement; retain the
+		// exact consumed token span, including an explicit semicolon when present.
+		p.rememberSpan(stmt, tok.Pos)
+		p.nodes.stmts.add(stmt)
 		if ast.Expr(lit) != expr {
 			// Something was done to the literal, so the prologue is over.
 			break

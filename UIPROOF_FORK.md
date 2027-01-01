@@ -26,6 +26,15 @@ lock symbol names, not offsets) from `github.com/go-quickjs/go-quickjs` to
 `github.com/darrenoakey/uiproof-quickjs`, so a downstream module can pin a
 normal version without a local path replacement.
 
+The next development revision adds the incremental exact source patch
+`UIPROOF_ENGINE_DIRECTIVE_SPAN.diff` (SHA-256 `04c7ebd04a124c03fa35af9ce1ea5f0a17d7ce2d908dc9ad426d93526036a0e5`)
+against the prior released fork source 5e0d29b9ad13accb79af205d87257aeb1fb53647.
+It records actual parser-consumed statement spans for directive prologues,
+including explicit and automatically inserted semicolons and string-start
+ordinary expressions. It changes coverage observation, not language semantics.
+The three focused regression cases exercise actual compiled slots and later
+callback execution; downstream independent producer parity remains required.
+
 The original license, upstream documentation, tests and third-party notices
 remain present. The standalone proof checker and all UIProof-specific
 semantics are maintained separately in
