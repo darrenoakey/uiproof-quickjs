@@ -2,7 +2,7 @@
 
 package jit
 
-import "github.com/go-quickjs/go-quickjs/wasm/internal/module"
+import "github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 
 // Calls whose callee is known only when they are made: call_indirect and
 // call_ref, and their tail forms. Each is made natively where the callee

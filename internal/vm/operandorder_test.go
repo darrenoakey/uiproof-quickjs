@@ -11,10 +11,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/ast"
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	"github.com/go-quickjs/go-quickjs/internal/compiler"
-	"github.com/go-quickjs/go-quickjs/internal/parser"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ast"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/compiler"
+	"github.com/darrenoakey/uiproof-quickjs/internal/parser"
 )
 
 // TestOperandOrder runs testdata/operand_order.js: an operand is what its

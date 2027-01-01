@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/ir"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ir"
 )
 
 // aliasCase adds to loadsCase the arrays an element store tells apart.

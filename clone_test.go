@@ -8,7 +8,7 @@ import (
 	"sync"
 	"testing"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // A Serialized is deserialized once, since deserializing moves its buffers'

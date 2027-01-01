@@ -6,7 +6,7 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/ssa"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ssa"
 )
 
 // TestJITVerifyPrimitiveChain holds jitVerifyPrimitiveChain to the chain

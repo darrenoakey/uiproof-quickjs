@@ -6,7 +6,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit"
 )
 
 // The flush's look gives back to the system the pages of the runtime's

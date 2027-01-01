@@ -3,7 +3,7 @@ package stdlib_test
 import (
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/stdlib"
+	"github.com/darrenoakey/uiproof-quickjs/stdlib"
 )
 
 // TestAsyncLocalStorageLikeNode pins AsyncLocalStorage as node 26 has it,

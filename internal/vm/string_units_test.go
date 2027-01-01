@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/wtf8"
+	"github.com/darrenoakey/uiproof-quickjs/internal/wtf8"
 )
 
 // randomUnits is n code units of the kinds a string mixes: runs of ASCII,

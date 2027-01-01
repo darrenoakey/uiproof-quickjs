@@ -8,7 +8,7 @@ import (
 	"time"
 	"weak"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit"
 )
 
 // A runtime the JIT placed code in is collected once its host drops it,

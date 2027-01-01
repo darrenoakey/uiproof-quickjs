@@ -1,6 +1,6 @@
 package vm
 
-import "github.com/go-quickjs/go-quickjs/internal/bytecode"
+import "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 
 // reg_run_call_enter.go's after regEnterW, from a direct call's frame on
 // (regDirect, regNative, regLeafRun), in a file of its own after the layout

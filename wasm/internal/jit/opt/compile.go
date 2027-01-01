@@ -5,7 +5,7 @@ package opt
 import (
 	"fmt"
 
-	wjit "github.com/go-quickjs/go-quickjs/wasm/internal/jit"
+	wjit "github.com/darrenoakey/uiproof-quickjs/wasm/internal/jit"
 )
 
 // Compile compiles function req.Func of a validated module with the

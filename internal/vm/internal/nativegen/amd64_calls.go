@@ -1,9 +1,9 @@
 package nativegen
 
 import (
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	"github.com/go-quickjs/go-quickjs/internal/jit/abi"
-	. "github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/abi"
+	. "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
 )
 
 // entJump is a jump to l on the scratch's sEnt, which says the frame

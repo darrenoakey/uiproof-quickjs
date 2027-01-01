@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/go-quickjs/go-quickjs/internal/wtf8"
+	"github.com/darrenoakey/uiproof-quickjs/internal/wtf8"
 )
 
 // Annex B.

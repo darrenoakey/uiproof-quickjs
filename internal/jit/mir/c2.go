@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/ssa"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ssa"
 )
 
 // c2Loop is a loop whose back edge polls by its induction variable rather

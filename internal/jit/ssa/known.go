@@ -4,7 +4,7 @@ import (
 	"math"
 	"slices"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/ir"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ir"
 )
 
 // A branch whose condition is known as the graph is built goes the one way

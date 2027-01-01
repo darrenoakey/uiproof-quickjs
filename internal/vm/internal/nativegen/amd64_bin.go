@@ -1,8 +1,8 @@
 package nativegen
 
 import (
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	. "github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	. "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
 )
 
 // bin is bin of a division or a remainder of two numbers, as regBinary

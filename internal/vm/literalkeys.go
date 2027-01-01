@@ -5,7 +5,7 @@ import (
 	"math/bits"
 	"weak"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // Literals with the same keys, in any code of a realm, have one root.

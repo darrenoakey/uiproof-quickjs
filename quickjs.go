@@ -74,11 +74,11 @@ import (
 	"runtime/debug"
 	"time"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	"github.com/go-quickjs/go-quickjs/internal/compiler"
-	"github.com/go-quickjs/go-quickjs/internal/hostaccess"
-	"github.com/go-quickjs/go-quickjs/internal/parser"
-	"github.com/go-quickjs/go-quickjs/internal/vm"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/compiler"
+	"github.com/darrenoakey/uiproof-quickjs/internal/hostaccess"
+	"github.com/darrenoakey/uiproof-quickjs/internal/parser"
+	"github.com/darrenoakey/uiproof-quickjs/internal/vm"
 )
 
 // Runtime is an isolated JavaScript world: its own global object, intrinsics
@@ -1011,19 +1011,41 @@ func (r *Runtime) runCode(ctx context.Context, re *vm.Realm, fn *bytecodeFunc, p
 		return Value{}, ErrClosed
 	}
 	if err != nil {
-		endNested(rt, nested, ctx, outer)
+		if !endPrivateTimeout(rt, re, ctx, outer) {
+			endNested(rt, nested, ctx, outer)
+		}
 		return Value{}, r.wrapError(err)
 	}
-	// Promise reactions are queued rather than run synchronously, so the queue
-	// is drained before returning; otherwise a then callback registered by the
-	// script would never run. From inside a running script it is left for
-	// that script's turn to drain, as its own reactions are.
-	if !nested {
+	// An afterEvaluate realm is an explicit checkpoint even inside a
+	// running outer script. It may run only that realm's own jobs.
+	if re != nil && re.AfterEvaluate() {
+		if err := rt.DrainRealmJobs(re); err != nil {
+			if !endPrivateTimeout(rt, re, ctx, outer) {
+				endNested(rt, nested, ctx, outer)
+			}
+			return Value{}, r.wrapError(err)
+		}
+	}
+	// A direct isolated realm evaluation must not run shared jobs either.
+	if !nested && (re == nil || !re.AfterEvaluate()) {
 		if err := r.rt.DrainJobs(); err != nil {
 			return Value{}, r.wrapError(err)
 		}
 	}
 	return Value{v: v, rt: r.rt}, nil
+}
+
+// endPrivateTimeout follows the producer's isolated vm timeout behavior:
+// retire only that realm's pending microtasks. A normal JavaScript throw
+// leaves its queue pending; cancellation of the outer proof still aborts
+// the whole runtime.
+func endPrivateTimeout(rt *vm.Runtime, re *vm.Realm, ctx, outer context.Context) bool {
+	if re == nil || !re.AfterEvaluate() || ctx == nil || ctx.Err() == nil || (outer != nil && outer.Err() != nil) {
+		return false
+	}
+	rt.DiscardRealmJobs(re)
+	rt.EndNestedStop()
+	return true
 }
 
 // endNested ends the stop of a call made from inside a running script --
@@ -1103,7 +1125,7 @@ func (r *Runtime) compileAt(src, name string, lineOffset, columnOffset int) (*by
 // code compiled for a debugger, which only the runtime it is for may.
 func compileScript(src, name string, c compileConfig, nodeQuirks, debug bool) (*bytecodeFunc, error) {
 	prog, err := parser.Parse(src, parser.Options{
-		Strict: c.strict, NodeQuirks: nodeQuirks,
+		Strict: c.strict, NodeQuirks: nodeQuirks, SourceSpans: debug,
 		FunctionBody: c.functionBody, ParamsEnd: c.paramsEnd,
 	})
 	if err != nil {
@@ -1248,6 +1270,15 @@ func (s *hostSource) Uint64() uint64 {
 	n := s.src.Uint64()
 	hostReturned(s.rt, depth)
 	return n
+}
+
+// SetDateNameReference prepares Date's time-zone display names at the
+// supplied reference instant without enabling JavaScript wall-clock reads.
+// Configure locale, time zone and clock first; changing them invalidates it.
+func (r *Runtime) SetDateNameReference(reference time.Time) {
+	if !r.closed {
+		r.rt.SetDateNameReference(reference)
+	}
 }
 
 // SetTimeZone installs the zone that local-time Date methods use. A location
@@ -1611,4 +1642,34 @@ func (r *Runtime) compileEval(source string, req vm.EvalRequest) (*bytecode.Func
 		return nil, newSyntaxError(err, "", 0, 0)
 	}
 	return fn, nil
+}
+
+// ExecutionSpan is an observation made by the native interpreter when actual
+// compiled debug bytecode executes; see the exact original source coordinates.
+type ExecutionSpan = vm.ExecutionSpan
+
+// SetExecutionObserver enables native execution-span events without attaching
+// a debugger. Requires WithDebugger, which compiles instrumented bytecode.
+// This hook is synchronous and must not re-enter the runtime.
+func (r *Runtime) SetExecutionObserver(observer func(ExecutionSpan)) error {
+	if r.closed {
+		return ErrClosed
+	}
+	if !r.rt.SetExecutionObserver(observer) {
+		return errors.New("quickjs: execution observation requires WithDebugger")
+	}
+	return nil
+}
+
+// ExecutionCatalog names real original-source ranges in compiled scripts,
+// including those that never ran. Requires the same instrumented runtime
+// that provides the execution observations.
+func (r *Runtime) ExecutionCatalog() ([]ExecutionSpan, error) {
+	if r.closed {
+		return nil, ErrClosed
+	}
+	if !r.debug {
+		return nil, errors.New("quickjs: execution catalog requires WithDebugger")
+	}
+	return r.rt.ExecutionCatalog(), nil
 }

@@ -3,7 +3,7 @@ package quickjs_test
 import (
 	"testing"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // TestSuspendedFrameState pins that a suspended generator or async function

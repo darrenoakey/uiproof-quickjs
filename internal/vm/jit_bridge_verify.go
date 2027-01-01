@@ -2,7 +2,7 @@
 
 package vm
 
-import "github.com/go-quickjs/go-quickjs/internal/jit"
+import "github.com/darrenoakey/uiproof-quickjs/internal/jit"
 
 // The verifier's build checks the arguments of each frame made of a level
 // the bridge entered (jitVerifyFrameArgs), and that no cell is open on a slot

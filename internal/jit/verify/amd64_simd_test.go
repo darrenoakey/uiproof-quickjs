@@ -8,7 +8,7 @@ import (
 
 	"golang.org/x/arch/x86/x86asm"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
 )
 
 // The vector forms of WebAssembly's SIMD instructions (asm/amd64/simd.go),

@@ -3,7 +3,7 @@ package regcomp
 import (
 	"slices"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // A call of exec whose result is stored in a binding nothing else can

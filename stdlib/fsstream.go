@@ -5,7 +5,7 @@ import (
 	"io"
 	"os"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // fileChunk is how much one read of a file asks for.

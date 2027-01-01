@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // edit feeds keys to an editor and returns the lines it reads, each followed

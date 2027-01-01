@@ -1,6 +1,6 @@
 package vm
 
-import "github.com/go-quickjs/go-quickjs/internal/bytecode"
+import "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 
 // A closure may take by value what its maker never assigns once the
 // closure is made (bytecode.UpvalueDesc's ByValue): a const initialized

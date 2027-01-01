@@ -5,7 +5,7 @@ package vm
 import (
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/ir"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ir"
 )
 
 // jitShapeRunForTest runs setup in an interpreter and in a runtime that

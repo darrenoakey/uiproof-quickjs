@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
-	"github.com/go-quickjs/go-quickjs/wasm"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
+	"github.com/darrenoakey/uiproof-quickjs/wasm"
 )
 
 // TestHostPanicOfScript checks a host function's panic by what it

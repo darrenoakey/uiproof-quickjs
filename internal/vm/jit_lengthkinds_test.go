@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // lengthKindsSrc reads x.length at one site, in len's own code (called) and

@@ -1,7 +1,7 @@
 package nativegen
 
 import (
-	. "github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
+	. "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
 )
 
 // A cursor's close and a destructuring's step: amd64_cursor.go's, in

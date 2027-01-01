@@ -8,9 +8,9 @@ import (
 	"unicode/utf8"
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/bignum"
-	"github.com/go-quickjs/go-quickjs/internal/jsnum"
-	"github.com/go-quickjs/go-quickjs/internal/wtf8"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bignum"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jsnum"
+	"github.com/darrenoakey/uiproof-quickjs/internal/wtf8"
 )
 
 // String is a JavaScript string.

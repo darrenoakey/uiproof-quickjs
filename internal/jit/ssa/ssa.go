@@ -22,7 +22,7 @@ import (
 	"strings"
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/ir"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ir"
 )
 
 // Type is a value's representation.

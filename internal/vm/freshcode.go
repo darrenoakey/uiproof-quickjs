@@ -7,8 +7,8 @@ import (
 	"unsafe"
 	"weak"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	"github.com/go-quickjs/go-quickjs/internal/sourcemap"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/sourcemap"
 )
 
 // What a realm or a runtime keeps of code that has gone.

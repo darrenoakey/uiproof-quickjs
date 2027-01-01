@@ -4,7 +4,7 @@ import (
 	"runtime"
 	"testing"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // TestStringLengthLimit pins V8's limit on a string's length, 2^29 - 24

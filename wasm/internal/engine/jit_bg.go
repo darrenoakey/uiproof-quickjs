@@ -11,9 +11,9 @@ import (
 	"time"
 	"weak"
 
-	ijit "github.com/go-quickjs/go-quickjs/internal/jit"
-	wjit "github.com/go-quickjs/go-quickjs/wasm/internal/jit"
-	wopt "github.com/go-quickjs/go-quickjs/wasm/internal/jit/opt"
+	ijit "github.com/darrenoakey/uiproof-quickjs/internal/jit"
+	wjit "github.com/darrenoakey/uiproof-quickjs/wasm/internal/jit"
+	wopt "github.com/darrenoakey/uiproof-quickjs/wasm/internal/jit/opt"
 )
 
 // The optimizing tier's compiles in the background

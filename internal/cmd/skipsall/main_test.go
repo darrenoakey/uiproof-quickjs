@@ -57,7 +57,7 @@ not JSON
 // file -- is refused, not taken for a lane that skipped nothing.
 func TestNoTestRan(t *testing.T) {
 	t.Parallel()
-	for _, src := range []string{"", "ok  \tgithub.com/go-quickjs/go-quickjs/internal/vm\t12.3s\n", "=== RUN   TestA\n--- SKIP: TestA (0.00s)\n", `{"Action":"output","Output":"PASS\n"}`} {
+	for _, src := range []string{"", "ok  \tgithub.com/darrenoakey/uiproof-quickjs/internal/vm\t12.3s\n", "=== RUN   TestA\n--- SKIP: TestA (0.00s)\n", `{"Action":"output","Output":"PASS\n"}`} {
 		if _, err := readLane("lane.json", strings.NewReader(src)); err == nil || !strings.Contains(err.Error(), "no test ran") {
 			t.Errorf("%q: %v", src, err)
 		}

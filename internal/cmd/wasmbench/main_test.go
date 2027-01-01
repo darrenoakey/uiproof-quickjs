@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/cmd/wasmbench/internal/worker"
-	"github.com/go-quickjs/go-quickjs/wasm/wat"
+	"github.com/darrenoakey/uiproof-quickjs/internal/cmd/wasmbench/internal/worker"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/wat"
 )
 
 // TestWorkloadsCompile checks that every micro-benchmark in testdata/wat is

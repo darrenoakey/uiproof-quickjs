@@ -2,7 +2,7 @@
 
 package baseline
 
-import "github.com/go-quickjs/go-quickjs/internal/jit/zone"
+import "github.com/darrenoakey/uiproof-quickjs/internal/jit/zone"
 
 // An ltab is a compile's table of labels by key, in place of a map: open
 // addressing over slots that a generation marks as the compile's, so that

@@ -3,7 +3,7 @@ package vm
 import (
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // What the register interpreter's handlers run out of line: calls whose

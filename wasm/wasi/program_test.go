@@ -14,9 +14,9 @@ import (
 	"testing/fstest"
 	"time"
 
-	"github.com/go-quickjs/go-quickjs/wasm"
-	"github.com/go-quickjs/go-quickjs/wasm/sys"
-	"github.com/go-quickjs/go-quickjs/wasm/wasi"
+	"github.com/darrenoakey/uiproof-quickjs/wasm"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/sys"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/wasi"
 )
 
 var (

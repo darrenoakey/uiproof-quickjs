@@ -1,8 +1,8 @@
 package nativegen
 
 import (
-	. "github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
-	"github.com/go-quickjs/go-quickjs/internal/jit/stringunit"
+	. "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/stringunit"
 )
 
 // strIntrinsic is call_method_w's call, of one argument, of a built-in

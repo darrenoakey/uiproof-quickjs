@@ -9,10 +9,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/go-quickjs/go-quickjs/wasm/api"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/engine"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/sysctx"
-	"github.com/go-quickjs/go-quickjs/wasm/sys"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/api"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/engine"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/sysctx"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/sys"
 )
 
 // RuntimeConfig configures a Runtime. It is immutable: each With method

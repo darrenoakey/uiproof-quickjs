@@ -5,7 +5,7 @@ import (
 	"io"
 	"math"
 
-	"github.com/go-quickjs/go-quickjs/wasm/internal/sysfs"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/sysfs"
 )
 
 // The event types.

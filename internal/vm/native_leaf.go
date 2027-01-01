@@ -1,6 +1,6 @@
 package vm
 
-import "github.com/go-quickjs/go-quickjs/internal/bytecode"
+import "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 
 // regBinaryLeaf describes a leaf that returns a binary arithmetic operation
 // of parameters or upvalues. The low byte is its register opcode; each

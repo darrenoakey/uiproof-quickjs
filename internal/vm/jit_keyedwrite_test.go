@@ -6,7 +6,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/abi"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/abi"
 )
 
 // keyedWriteSetup's functions write objects' properties by computed keys,

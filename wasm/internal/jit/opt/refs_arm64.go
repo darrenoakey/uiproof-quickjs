@@ -3,8 +3,8 @@ package opt
 import (
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
-	wjit "github.com/go-quickjs/go-quickjs/wasm/internal/jit"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
+	wjit "github.com/darrenoakey/uiproof-quickjs/wasm/internal/jit"
 )
 
 // References on arm64. A reference is in a reference slot of the frame

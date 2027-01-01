@@ -70,7 +70,7 @@ func TestAllocateInlinesItsCalls(t *testing.T) {
 			}
 		}
 	}
-	cmd := exec.Command(gotool, "build", "-gcflags=github.com/go-quickjs/go-quickjs/internal/jit/mir=-m", ".")
+	cmd := exec.Command(gotool, "build", "-gcflags=github.com/darrenoakey/uiproof-quickjs/internal/jit/mir=-m", ".")
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("go build -gcflags=-m: %v\n%s", err, out)
@@ -172,7 +172,7 @@ func TestScanFrame(t *testing.T) {
 	for _, arch := range []string{"amd64", "arm64"} {
 		t.Run(arch, func(t *testing.T) {
 			t.Parallel()
-			cmd := exec.Command(gotool, "build", "-gcflags=github.com/go-quickjs/go-quickjs/internal/jit/mir=-S", "-o", os.DevNull, ".")
+			cmd := exec.Command(gotool, "build", "-gcflags=github.com/darrenoakey/uiproof-quickjs/internal/jit/mir=-S", "-o", os.DevNull, ".")
 			cmd.Env = append(os.Environ(), "GOARCH="+arch, "GOOS=linux")
 			out, err := cmd.CombinedOutput()
 			if err != nil {

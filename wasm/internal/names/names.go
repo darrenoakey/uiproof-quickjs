@@ -11,7 +11,7 @@ import (
 	"sync"
 	"weak"
 
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 )
 
 // cache holds each module's names, read on first use, keyed weakly so that

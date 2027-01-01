@@ -43,11 +43,11 @@ func (s *readSet) note(name string, v int64, size bool) {
 // qualified are the types of other packages the layout gives offsets of,
 // by the name the layout gives them, and the package each is in.
 var qualified = map[string][2]string{
-	"SwitchCase": {"bytecode.SwitchCase", "github.com/go-quickjs/go-quickjs/internal/bytecode"},
-	"Function":   {"bytecode.Function", "github.com/go-quickjs/go-quickjs/internal/bytecode"},
-	"RegCode":    {"bytecode.RegCode", "github.com/go-quickjs/go-quickjs/internal/bytecode"},
-	"Constant":   {"bytecode.Constant", "github.com/go-quickjs/go-quickjs/internal/bytecode"},
-	"NativeFast": {"regexp.NativeFast", "github.com/go-quickjs/go-quickjs/internal/regexp"},
+	"SwitchCase": {"bytecode.SwitchCase", "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"},
+	"Function":   {"bytecode.Function", "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"},
+	"RegCode":    {"bytecode.RegCode", "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"},
+	"Constant":   {"bytecode.Constant", "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"},
+	"NativeFast": {"regexp.NativeFast", "github.com/darrenoakey/uiproof-quickjs/internal/regexp"},
 }
 
 // layoutCheck is the Go file, built where build holds, that checks at

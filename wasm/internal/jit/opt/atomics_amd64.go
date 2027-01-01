@@ -1,6 +1,6 @@
 package opt
 
-import "github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
+import "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
 
 // The atomic accesses on amd64, the baseline's sequences (its README's
 // Memory): every store and read-modify-write a locked instruction -- XCHG,

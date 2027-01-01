@@ -1,9 +1,9 @@
 package parser
 
 import (
-	"github.com/go-quickjs/go-quickjs/internal/ast"
-	"github.com/go-quickjs/go-quickjs/internal/lexer"
-	"github.com/go-quickjs/go-quickjs/internal/wtf8"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ast"
+	"github.com/darrenoakey/uiproof-quickjs/internal/lexer"
+	"github.com/darrenoakey/uiproof-quickjs/internal/wtf8"
 )
 
 // Import and export declarations.

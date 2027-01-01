@@ -8,8 +8,8 @@ import (
 	"testing"
 	"unsafe"
 
-	jitcompile "github.com/go-quickjs/go-quickjs/internal/jit/compile"
-	"github.com/go-quickjs/go-quickjs/internal/jit/ssa"
+	jitcompile "github.com/darrenoakey/uiproof-quickjs/internal/jit/compile"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ssa"
 )
 
 // TestJITLowerRegAnInstructionAPC holds the lowering of register code to

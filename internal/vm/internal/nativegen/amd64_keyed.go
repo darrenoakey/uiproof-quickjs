@@ -3,7 +3,7 @@ package nativegen
 import (
 	"fmt"
 
-	. "github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
+	. "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
 )
 
 // keyedStore is set_index's store of a key string, and define_index's,

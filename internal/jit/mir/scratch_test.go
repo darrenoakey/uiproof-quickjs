@@ -4,8 +4,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
-	"github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
 )
 
 // No register the emitters write as scratch, or keep for the frame and the

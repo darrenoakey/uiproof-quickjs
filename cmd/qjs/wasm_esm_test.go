@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/wasm/wat"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/wat"
 )
 
 // TestImportsWasmModules pins qjs's import of .wasm files: a module's

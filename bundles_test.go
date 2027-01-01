@@ -3,8 +3,8 @@ package quickjs_test
 import (
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs"
-	"github.com/go-quickjs/go-quickjs/internal/bundletest"
+	"github.com/darrenoakey/uiproof-quickjs"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bundletest"
 )
 
 func TestOpenSourceBundles(t *testing.T) {

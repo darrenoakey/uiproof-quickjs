@@ -3,7 +3,7 @@ package quickjs_test
 import (
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs"
+	"github.com/darrenoakey/uiproof-quickjs"
 )
 
 // mathLeafSweep calls Math.imul, Math.pow, Math.atan2 and Math.hypot of

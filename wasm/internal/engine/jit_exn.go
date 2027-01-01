@@ -5,7 +5,7 @@ package engine
 import (
 	"math"
 
-	wjit "github.com/go-quickjs/go-quickjs/wasm/internal/jit"
+	wjit "github.com/darrenoakey/uiproof-quickjs/wasm/internal/jit"
 )
 
 // Exceptions in native code. throw and throw_ref exit, and Go throws the

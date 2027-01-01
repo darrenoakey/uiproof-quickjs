@@ -17,10 +17,10 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/go-quickjs/go-quickjs/internal/ast"
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	"github.com/go-quickjs/go-quickjs/internal/compiler/asmjs"
-	"github.com/go-quickjs/go-quickjs/internal/compiler/regcomp"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ast"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/compiler/asmjs"
+	"github.com/darrenoakey/uiproof-quickjs/internal/compiler/regcomp"
 )
 
 // Error is a compile-time error.
@@ -42,6 +42,8 @@ func (e *Error) Error() string {
 
 // Options configures a compilation.
 type Options struct {
+	// sourceSpans is set from the parsed program, shared by nested walks.
+	sourceSpans map[ast.Node]ast.SourceSpan
 	// Source names the origin of the code in stack traces.
 	Source string
 	// LineOffset and ColumnOffset place the source within a larger file, for
@@ -275,7 +277,10 @@ type compiler struct {
 	// traceName is the name V8's inferrer would hand the next function or
 	// class literal compiled (tracename.go), and traceIn the one the
 	// expression being compiled was handed.
-	traceName, traceIn string
+	traceName, traceIn            string
+	coverageLast                  ast.Stmt
+	coverageDropped               int
+	coverageContinuationPositions map[int]bool
 	// noChain is an addition compileStringChain need not look at
 	// (plusChain).
 	noChain *ast.Binary
@@ -460,6 +465,7 @@ type compiler struct {
 
 // Compile compiles a parsed program into a top-level function.
 func Compile(prog *ast.Program, opts Options) (fn *bytecode.Function, err error) {
+	opts.sourceSpans = prog.SourceSpans
 	c := newCompiler(nil, opts)
 	c.script.Comments = (*bytecode.SourceComments)(prog.Comments)
 	c.fn.Name = "<main>"
@@ -638,6 +644,7 @@ func (c *compiler) finish() {
 		c.settleParamCaptures(facts)
 	}
 	if c.opts.Debug {
+		c.finishCoverageEntry()
 		c.finishDebugScopes()
 	}
 }

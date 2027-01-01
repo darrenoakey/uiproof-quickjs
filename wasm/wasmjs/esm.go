@@ -5,8 +5,8 @@ package wasmjs
 import (
 	"strings"
 
-	"github.com/go-quickjs/go-quickjs/internal/vm"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
+	"github.com/darrenoakey/uiproof-quickjs/internal/vm"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 )
 
 // A WebAssembly module in the module graph: the source a module loader gives

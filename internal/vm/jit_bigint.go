@@ -6,8 +6,8 @@ import (
 	"math/bits"
 	"sync/atomic"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	"github.com/go-quickjs/go-quickjs/internal/jit/ir"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ir"
 )
 
 // Register code's BigInts (jitRegBigIntSeen, ssa.BigIntFeedback): an

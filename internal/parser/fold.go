@@ -3,9 +3,9 @@ package parser
 import (
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/ast"
-	"github.com/go-quickjs/go-quickjs/internal/fold"
-	"github.com/go-quickjs/go-quickjs/internal/wtf8"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ast"
+	"github.com/darrenoakey/uiproof-quickjs/internal/fold"
+	"github.com/darrenoakey/uiproof-quickjs/internal/wtf8"
 )
 
 // unaryOf builds op of operand -- !, ~, + or - -- or, where operand is a

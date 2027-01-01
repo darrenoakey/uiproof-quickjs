@@ -5,7 +5,7 @@ package vm
 import (
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/abi"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/abi"
 )
 
 // Forwarding calls: f.apply(x, arguments) in a function whose arguments

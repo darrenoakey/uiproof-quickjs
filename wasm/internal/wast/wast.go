@@ -13,7 +13,7 @@ import (
 	"fmt"
 	"unicode/utf8"
 
-	"github.com/go-quickjs/go-quickjs/wasm/internal/text"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/text"
 )
 
 // Command is one of the script's commands: *ModuleCommand, *InstanceCommand,

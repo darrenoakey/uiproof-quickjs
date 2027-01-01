@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"time"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
-	"github.com/go-quickjs/go-quickjs/internal/hostaccess"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
+	"github.com/darrenoakey/uiproof-quickjs/internal/hostaccess"
 )
 
 // functionHead begins the source of a function compileFunction makes, and
@@ -74,8 +74,11 @@ func VM(rt *quickjs.Runtime) error {
 	for name, fn := range map[string]any{
 		// newContext makes a realm, a context of sandbox unless it is
 		// undefined, and hands back what runs code in it.
-		"newContext": func(r *quickjs.Runtime, sandbox quickjs.Value) (quickjs.Value, error) {
+		"newContext": func(r *quickjs.Runtime, sandbox quickjs.Value, afterEvaluate bool) (quickjs.Value, error) {
 			var opts []quickjs.RealmOption
+			if afterEvaluate {
+				opts = append(opts, quickjs.WithAfterEvaluate())
+			}
 			if !sandbox.IsUndefined() {
 				opts = append(opts, quickjs.WithSandbox(sandbox))
 			}
@@ -191,8 +194,8 @@ const vmJS = `(function (host) {
 
   // A context has the host's console, as a node context has one: code
   // written for node logs without asking whether it may.
-  function newContext(contextObject) {
-    const handle = host.newContext(contextObject);
+  function newContext(contextObject, afterEvaluate) {
+    const handle = host.newContext(contextObject, afterEvaluate);
     if (typeof console !== "undefined") {
       Object.defineProperty(handle.global, "console", { value: console, writable: true, configurable: true });
     }
@@ -200,14 +203,17 @@ const vmJS = `(function (host) {
   }
 
   function createContext(contextObject = {}, options) {
+    const mode = options?.microtaskMode;
+    if (mode !== undefined && mode !== "afterEvaluate") throw new TypeError("invalid microtaskMode");
+    const afterEvaluate = mode === "afterEvaluate";
     if (contextObject === constants.DONT_CONTEXTIFY) {
-      const handle = newContext(undefined);
+      const handle = newContext(undefined, afterEvaluate);
       contexts.set(handle.global, handle);
       return handle.global;
     }
     validateObject(contextObject, "contextObject");
     if (contexts.has(contextObject)) return contextObject;
-    contexts.set(contextObject, newContext(contextObject));
+    contexts.set(contextObject, newContext(contextObject, afterEvaluate));
     return contextObject;
   }
 
@@ -235,7 +241,7 @@ const vmJS = `(function (host) {
       return handle.run(this.#code, this.#filename, this.#lineOffset, this.#columnOffset, timeoutOf(options));
     }
     runInNewContext(contextObject, options) {
-      return this.runInContext(createContext(contextObject), options);
+      return this.runInContext(createContext(contextObject, options), options);
     }
   }
 

@@ -8,7 +8,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	wjit "github.com/go-quickjs/go-quickjs/wasm/internal/jit"
+	wjit "github.com/darrenoakey/uiproof-quickjs/wasm/internal/jit"
 )
 
 // The calls the optimizing tier inlines (wasm/internal/jit/opt, inline.go)

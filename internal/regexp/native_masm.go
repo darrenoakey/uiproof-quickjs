@@ -5,8 +5,8 @@ package regexp
 import (
 	"encoding/binary"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
-	"github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
 )
 
 // The macro assembler the code generator (native_gen.go) writes through, as

@@ -11,7 +11,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/go-quickjs/go-quickjs/internal/bundletest"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bundletest"
 )
 
 func main() {

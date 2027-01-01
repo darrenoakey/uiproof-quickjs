@@ -5,7 +5,7 @@ package baseline
 import (
 	"errors"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
 )
 
 // Arch is the architecture the compiler makes code for: amd64's, the

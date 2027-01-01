@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 )
 
 // atomicOps are the atomic read-modify-writes of each width and type.

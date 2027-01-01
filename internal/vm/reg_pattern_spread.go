@@ -3,7 +3,7 @@ package vm
 import (
 	"slices"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // reg_pattern.go's, from a spread call on, in a file of its own after the

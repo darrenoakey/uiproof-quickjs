@@ -7,10 +7,10 @@ import (
 	"log"
 	"time"
 
-	"github.com/go-quickjs/go-quickjs/wasm"
-	"github.com/go-quickjs/go-quickjs/wasm/api"
-	"github.com/go-quickjs/go-quickjs/wasm/sys"
-	"github.com/go-quickjs/go-quickjs/wasm/wat"
+	"github.com/darrenoakey/uiproof-quickjs/wasm"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/api"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/sys"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/wat"
 )
 
 // mustWat compiles a module in the text format; a program would read a

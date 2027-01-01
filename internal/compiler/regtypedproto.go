@@ -3,13 +3,13 @@ package compiler
 import (
 	"os"
 
-	"github.com/go-quickjs/go-quickjs/internal/ast"
-	"github.com/go-quickjs/go-quickjs/internal/compiler/asmjs"
-	"github.com/go-quickjs/go-quickjs/internal/compiler/regcomp"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ast"
+	"github.com/darrenoakey/uiproof-quickjs/internal/compiler/asmjs"
+	"github.com/darrenoakey/uiproof-quickjs/internal/compiler/regcomp"
 	"slices"
 	"strings"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // typedProto names the functions the typed call path's prototype gives a

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
 )
 
 // The forms WebAssembly's optimizing tier adds (asm/arm64/advance.go): the

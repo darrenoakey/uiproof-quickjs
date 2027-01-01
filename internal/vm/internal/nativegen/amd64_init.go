@@ -1,6 +1,6 @@
 package nativegen
 
-import . "github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
+import . "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
 
 // The native initializer. A construction whose constructor's code has an
 // initializer's plan (package vm's regCode initPlan: the register

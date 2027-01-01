@@ -5,10 +5,10 @@ import (
 	"math"
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/fdlibm"
+	"github.com/darrenoakey/uiproof-quickjs/internal/fdlibm"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	"github.com/go-quickjs/go-quickjs/internal/jsnum"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jsnum"
 )
 
 // The interpreter.

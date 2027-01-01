@@ -5,9 +5,9 @@ package wasmjs
 import (
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/vm"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/engine"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
+	"github.com/darrenoakey/uiproof-quickjs/internal/vm"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/engine"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 )
 
 // globalData is what a WebAssembly.Global carries.

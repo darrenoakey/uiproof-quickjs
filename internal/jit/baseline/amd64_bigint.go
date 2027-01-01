@@ -3,8 +3,8 @@
 package baseline
 
 import (
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	"github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
 )
 
 // The amd64 compiler's BigInt templates (bigint.go): the native handlers'

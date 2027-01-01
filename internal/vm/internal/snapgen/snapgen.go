@@ -220,7 +220,7 @@ const header = `//go:build quickjs_jit && !android && !ios && ((linux && amd64) 
 
 package vm
 
-import "github.com/go-quickjs/go-quickjs/internal/jit/ssa"
+import "github.com/darrenoakey/uiproof-quickjs/internal/jit/ssa"
 
 `
 

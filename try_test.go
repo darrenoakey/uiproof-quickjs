@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // eachTry runs fn on a runtime without the JIT and on one with it, whose

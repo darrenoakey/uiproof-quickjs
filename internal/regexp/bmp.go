@@ -4,7 +4,7 @@ import (
 	"sync"
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/allocsize"
+	"github.com/darrenoakey/uiproof-quickjs/internal/allocsize"
 )
 
 // A class of many ranges -- \p{L} has hundreds -- is a binary search over

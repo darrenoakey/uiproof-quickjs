@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // TestInterruptIsNotAValue pins that a stop -- the context's end -- stops a

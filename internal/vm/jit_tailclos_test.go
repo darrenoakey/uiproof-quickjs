@@ -7,7 +7,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // regTailClosSetup's closures reach the loop that calls them through calls

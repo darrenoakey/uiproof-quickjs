@@ -8,7 +8,7 @@ import (
 	"time"
 	"weak"
 
-	"github.com/go-quickjs/go-quickjs/internal/spanclock"
+	"github.com/darrenoakey/uiproof-quickjs/internal/spanclock"
 )
 
 // idleAge is the least time between two looks with the JIT, by the runtime's

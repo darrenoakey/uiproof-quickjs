@@ -3,8 +3,8 @@ package nativegen
 import (
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/abi"
-	. "github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/abi"
+	. "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
 )
 
 // linkSaved are the registers of the optimizing tier's code linkIn and

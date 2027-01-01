@@ -6,7 +6,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit"
 )
 
 // sameRefSrc stores pointers over themselves -- an object's property its

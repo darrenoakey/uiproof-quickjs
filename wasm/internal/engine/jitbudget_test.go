@@ -15,10 +15,10 @@ import (
 	"time"
 	"weak"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/decoder"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
-	"github.com/go-quickjs/go-quickjs/wasm/wat"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/decoder"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/wat"
 )
 
 // budgetCode returns the code of a module given in the text format, its

@@ -17,15 +17,15 @@ import (
 	"unsafe"
 	"weak"
 
-	"github.com/go-quickjs/go-quickjs/internal/bignum"
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	"github.com/go-quickjs/go-quickjs/internal/jit"
-	"github.com/go-quickjs/go-quickjs/internal/jit/abi"
-	"github.com/go-quickjs/go-quickjs/internal/jit/baseline"
-	"github.com/go-quickjs/go-quickjs/internal/jit/crash"
-	"github.com/go-quickjs/go-quickjs/internal/jit/propread"
-	"github.com/go-quickjs/go-quickjs/internal/jit/zone"
-	"github.com/go-quickjs/go-quickjs/internal/vm/baselineroutines"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bignum"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/abi"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/baseline"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/crash"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/propread"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/zone"
+	"github.com/darrenoakey/uiproof-quickjs/internal/vm/baselineroutines"
 )
 
 // The baseline tier's compiler (internal/jit/baseline): a template's

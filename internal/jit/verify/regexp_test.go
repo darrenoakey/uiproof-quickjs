@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	jsregexp "github.com/go-quickjs/go-quickjs/internal/regexp"
+	jsregexp "github.com/darrenoakey/uiproof-quickjs/internal/regexp"
 )
 
 // regexpCorpus reaches every instruction the regular expressions' native

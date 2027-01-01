@@ -3,10 +3,10 @@ package nativegen
 import (
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/abi"
-	"github.com/go-quickjs/go-quickjs/internal/jit/ssa"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/abi"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ssa"
 
-	. "github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
+	. "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
 )
 
 // The bridge on arm64, as amd64's (amd64_bridge.go). mir's registers of

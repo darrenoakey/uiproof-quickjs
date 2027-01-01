@@ -1,7 +1,7 @@
 package nativegen
 
 import (
-	. "github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
+	. "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
 )
 
 // The baseline tier's budget (package vm's closureCode's blLeft): the

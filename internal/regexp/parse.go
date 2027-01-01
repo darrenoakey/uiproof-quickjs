@@ -8,8 +8,8 @@ import (
 	"unicode/utf16"
 	"unicode/utf8"
 
-	"github.com/go-quickjs/go-quickjs/internal/ucd"
-	"github.com/go-quickjs/go-quickjs/internal/wtf8"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ucd"
+	"github.com/darrenoakey/uiproof-quickjs/internal/wtf8"
 )
 
 // SyntaxError reports a malformed pattern.

@@ -6,7 +6,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/go-quickjs/go-quickjs/internal/regexp/internal/asciigen"
+	"github.com/darrenoakey/uiproof-quickjs/internal/regexp/internal/asciigen"
 )
 
 func main() {

@@ -6,8 +6,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	"github.com/go-quickjs/go-quickjs/internal/jit/baseline"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/baseline"
 )
 
 // TestBaselinePieceRoom checks that every piece a baseline compile makes

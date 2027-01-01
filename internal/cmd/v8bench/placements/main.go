@@ -161,9 +161,9 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/go-quickjs/go-quickjs/internal/cmd/v8bench/internal/cpuset"
-	"github.com/go-quickjs/go-quickjs/internal/cmd/v8bench/internal/fixedbase"
-	"github.com/go-quickjs/go-quickjs/internal/cmd/v8bench/internal/lockbuild"
+	"github.com/darrenoakey/uiproof-quickjs/internal/cmd/v8bench/internal/cpuset"
+	"github.com/darrenoakey/uiproof-quickjs/internal/cmd/v8bench/internal/fixedbase"
+	"github.com/darrenoakey/uiproof-quickjs/internal/cmd/v8bench/internal/lockbuild"
 )
 
 func main() {

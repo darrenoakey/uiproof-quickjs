@@ -3,7 +3,7 @@
 package vm
 
 import (
-	"github.com/go-quickjs/go-quickjs/internal/jit"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit"
 )
 
 // jitRegLifeForTest is the state of the global function name's register

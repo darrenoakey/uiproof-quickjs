@@ -3,8 +3,8 @@
 package vm
 
 import (
-	"github.com/go-quickjs/go-quickjs/internal/jit"
-	"github.com/go-quickjs/go-quickjs/internal/regexp"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit"
+	"github.com/darrenoakey/uiproof-quickjs/internal/regexp"
 )
 
 // jitRegExpNative has a pattern the runtime compiled matched by native code

@@ -1,7 +1,7 @@
 package stdlib
 
 import (
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // asyncHooks installs node:async_hooks: AsyncLocalStorage and AsyncResource,

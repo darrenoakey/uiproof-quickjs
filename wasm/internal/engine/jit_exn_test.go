@@ -7,7 +7,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 )
 
 // exnWAT throws and catches in native code: in one function and across

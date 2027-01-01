@@ -1,15 +1,17 @@
 package parser
 
 import (
-	"github.com/go-quickjs/go-quickjs/internal/ast"
-	"github.com/go-quickjs/go-quickjs/internal/lexer"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ast"
+	"github.com/darrenoakey/uiproof-quickjs/internal/lexer"
 )
 
 // parseStatement parses a single statement or declaration.
 func (p *parser) parseStatement() ast.Stmt {
+	start := p.tok.Pos
 	peak := p.enter()
 	stmt := p.parseStatementBody()
 	p.leave(peak)
+	p.rememberSpan(stmt, start)
 	return stmt
 }
 
@@ -238,6 +240,7 @@ func (p *parser) parseBlock() ast.Stmt {
 	p.expect(lexer.TokRBrace, "}")
 	n := p.nodes.blocks.alloc()
 	n.Body, n.Start = body, start
+	p.rememberSpan(n, start)
 	return n
 }
 
@@ -310,8 +313,11 @@ func (p *parser) parseIf() ast.Stmt {
 	stmt := p.nodes.ifs.alloc()
 	stmt.Test, stmt.Start = test, start
 	stmt.Cons = p.parseSubStatement(true)
-	if p.eat(lexer.KwElse) {
+	if p.tok.Code == lexer.KwElse {
+		elseStart := p.prevEnd
+		p.next()
 		stmt.Alt = p.parseSubStatement(true)
+		p.rememberSpan(stmt.Alt, elseStart)
 	}
 	return stmt
 }
@@ -655,12 +661,16 @@ func (p *parser) parseTry() ast.Stmt {
 		clause.Body = p.parseStatements(endRBrace)
 		p.expect(lexer.TokRBrace, "}")
 		stmt.Catch = clause
+		p.rememberSpan(clause, clauseStart)
 	}
 
-	if p.eat(lexer.KwFinally) {
+	if p.tok.Code == lexer.KwFinally {
+		stmt.FinallyStart = p.tok.Pos
+		p.next()
 		p.expect(lexer.TokLBrace, "{")
 		stmt.Finally = p.parseStatements(endRBrace)
 		p.expect(lexer.TokRBrace, "}")
+		stmt.FinallyEnd = p.prevEnd
 		// An empty finally block is legal but indistinguishable from none, so
 		// record it explicitly.
 		if stmt.Finally == nil {
@@ -689,6 +699,7 @@ func (p *parser) parseSwitch() ast.Stmt {
 	stmt := p.nodes.switches.alloc()
 	stmt.Disc, stmt.Start = disc, start
 	mark := p.nodes.cases.begin()
+	var caseEnds []int
 	sawDefault := false
 	for p.tok.Code != lexer.TokRBrace {
 		caseStart := p.tok.Pos
@@ -713,10 +724,16 @@ func (p *parser) parseSwitch() ast.Stmt {
 		// part-way through, past one.
 		body := p.parseStatementList(endSwitchClause, false)
 		p.nodes.cases.add(ast.SwitchCase{Test: test, Body: body, Start: caseStart})
+		if p.spans != nil {
+			caseEnds = append(caseEnds, p.prevEnd)
+		}
 	}
 	p.expect(lexer.TokRBrace, "}")
 	p.inSwitch = wasSwitch
 	stmt.Cases = p.nodes.cases.finish(mark)
+	for i, end := range caseEnds {
+		p.spans[&stmt.Cases[i]] = ast.SourceSpan{Start: stmt.Cases[i].Start, End: end}
+	}
 	return stmt
 }
 

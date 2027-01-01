@@ -2,7 +2,7 @@
 
 package baseline
 
-import "github.com/go-quickjs/go-quickjs/internal/bytecode"
+import "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 
 // The owned calls: call_w, call_method_w, their tail calls and new_w,
 // made by the owned variant's handlers (vm's native_owned.go), which

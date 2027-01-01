@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/jsnum"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jsnum"
 )
 
 // This file implements the abstract operations that define JavaScript's

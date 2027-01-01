@@ -3,10 +3,10 @@
 package vm
 
 import (
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	jitcompile "github.com/go-quickjs/go-quickjs/internal/jit/compile"
-	"github.com/go-quickjs/go-quickjs/internal/jit/ir"
-	"github.com/go-quickjs/go-quickjs/internal/jit/ssa"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	jitcompile "github.com/darrenoakey/uiproof-quickjs/internal/jit/compile"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ir"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ssa"
 )
 
 // jitRegInlineabilityOf is what cl's register code rc alone decides of its

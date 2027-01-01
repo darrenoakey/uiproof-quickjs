@@ -1,6 +1,6 @@
 package wasm
 
-import "github.com/go-quickjs/go-quickjs/wasm/internal/engine"
+import "github.com/darrenoakey/uiproof-quickjs/wasm/internal/engine"
 
 // JITMemoryOf returns what the compiler holds for a compiled module, for
 // tests.

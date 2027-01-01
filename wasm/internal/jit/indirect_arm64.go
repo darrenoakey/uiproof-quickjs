@@ -1,6 +1,6 @@
 package jit
 
-import "github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
+import "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
 
 // The calls through a table or a reference on arm64 (indirect.go). Every
 // entry is in its slot, so the cache's registers are free: the checks

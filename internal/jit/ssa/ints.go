@@ -4,7 +4,7 @@ import (
 	"math"
 	"slices"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/ir"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ir"
 )
 
 // Integers as int32s where their uses truncate them, or compare them:

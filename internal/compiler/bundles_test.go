@@ -3,8 +3,8 @@ package compiler
 import (
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/bundletest"
-	"github.com/go-quickjs/go-quickjs/internal/parser"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bundletest"
+	"github.com/darrenoakey/uiproof-quickjs/internal/parser"
 )
 
 // BenchmarkCompileBundle isolates the compiler from parsing and execution.

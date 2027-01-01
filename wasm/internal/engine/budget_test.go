@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/go-quickjs/go-quickjs/wasm/internal/decoder"
-	"github.com/go-quickjs/go-quickjs/wasm/wat"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/decoder"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/wat"
 )
 
 func budgetInstance(t *testing.T, src string, b *Budget) (*Instance, error) {

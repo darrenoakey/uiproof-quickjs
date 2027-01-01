@@ -1,6 +1,6 @@
 package nativegen
 
-import . "github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
+import . "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
 
 // mapStep steps a Map or Set iterator whose first step regStepNext
 // made with the intrinsic next. The iterator and its kind are fixed,

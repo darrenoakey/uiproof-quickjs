@@ -7,8 +7,8 @@ import (
 	"math"
 	"testing"
 
-	jitcompile "github.com/go-quickjs/go-quickjs/internal/jit/compile"
-	"github.com/go-quickjs/go-quickjs/internal/jit/ir"
+	jitcompile "github.com/darrenoakey/uiproof-quickjs/internal/jit/compile"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ir"
 )
 
 // regFreqSrc calls one function four times a run and another every other

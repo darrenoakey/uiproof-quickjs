@@ -12,7 +12,7 @@ import (
 	"slices"
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/zone"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/zone"
 )
 
 // Reg is a general-purpose register, in the hardware's numbering.

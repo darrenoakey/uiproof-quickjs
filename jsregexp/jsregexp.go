@@ -43,8 +43,8 @@ import (
 	"unicode/utf16"
 	"unicode/utf8"
 
-	re "github.com/go-quickjs/go-quickjs/internal/regexp"
-	"github.com/go-quickjs/go-quickjs/internal/wtf8"
+	re "github.com/darrenoakey/uiproof-quickjs/internal/regexp"
+	"github.com/darrenoakey/uiproof-quickjs/internal/wtf8"
 )
 
 // ErrComplexity reports that a match exhausted its step budget, which a pattern

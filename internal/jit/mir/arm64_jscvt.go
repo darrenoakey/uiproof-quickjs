@@ -1,8 +1,8 @@
 package mir
 
 import (
-	"github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
-	"github.com/go-quickjs/go-quickjs/internal/jit/ssa"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ssa"
 )
 
 // jsToInt32 writes JavaScript's ToInt32 directly into dst on a host

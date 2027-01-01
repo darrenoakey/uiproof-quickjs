@@ -3,7 +3,7 @@ package compile
 import (
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/ir"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ir"
 )
 
 // TestLowerRegStringParts checks a template's parts converted where they

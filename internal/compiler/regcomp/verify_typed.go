@@ -3,7 +3,7 @@ package regcomp
 import (
 	"fmt"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // The kinds verifier (docs/register-interpreter.md, "The typed table"):

@@ -5,10 +5,10 @@ package wasmjs
 import (
 	"sync"
 
-	"github.com/go-quickjs/go-quickjs/internal/hostaccess"
-	"github.com/go-quickjs/go-quickjs/internal/vm"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/decoder"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
+	"github.com/darrenoakey/uiproof-quickjs/internal/hostaccess"
+	"github.com/darrenoakey/uiproof-quickjs/internal/vm"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/decoder"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 )
 
 // compileStreaming and instantiateStreaming take a Response, or a promise of

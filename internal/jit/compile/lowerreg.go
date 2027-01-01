@@ -7,9 +7,9 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	"github.com/go-quickjs/go-quickjs/internal/jit/crash"
-	"github.com/go-quickjs/go-quickjs/internal/jit/ir"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/crash"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ir"
 )
 
 // The lowering of register code (bytecode.RegCode) into the slot IR, the

@@ -3,8 +3,8 @@ package conformance_test
 import (
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/conformance"
-	"github.com/go-quickjs/go-quickjs/internal/vm"
+	"github.com/darrenoakey/uiproof-quickjs/conformance"
+	"github.com/darrenoakey/uiproof-quickjs/internal/vm"
 )
 
 func TestCallerFeature(t *testing.T) {

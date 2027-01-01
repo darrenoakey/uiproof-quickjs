@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // A call made from inside a running script whose own context ends stops that
@@ -139,5 +139,31 @@ func TestRuntimeCompileQuirks(t *testing.T) {
 	}
 	if !standard.CodeGenerationAllowed() || quickjs.New(quickjs.WithoutCodeGeneration()).CodeGenerationAllowed() {
 		t.Error("CodeGenerationAllowed does not say how the runtime was made")
+	}
+}
+
+// A Go caller evaluating a private realm receives its own result and jobs,
+// while pending shared host work stays pending until RunJobs.
+func TestDirectAfterEvaluateRetainsSharedQueue(t *testing.T) {
+	rt := quickjs.New()
+	defer rt.Close()
+	re, err := rt.NewRealm(quickjs.WithAfterEvaluate())
+	if err != nil {
+		t.Fatal(err)
+	}
+	outer := false
+	rt.EnqueueJob(func() { outer = true })
+	if _, err := re.Eval("globalThis.done = 0; Promise.resolve().then(() => done = 1)"); err != nil {
+		t.Fatal(err)
+	}
+	got, err := re.Global().Get("done")
+	if err != nil || got.Int() != 1 || outer || !rt.HasPendingJobs() || !rt.HasRunnableSharedJobs() {
+		t.Fatalf("private result=%v, outer=%v, pending=%v, error=%v", got, outer, rt.HasPendingJobs(), err)
+	}
+	if err := rt.RunJobs(); err != nil {
+		t.Fatal(err)
+	}
+	if !outer || rt.HasPendingJobs() {
+		t.Fatalf("shared checkpoint: outer=%v pending=%v", outer, rt.HasPendingJobs())
 	}
 }

@@ -5,7 +5,7 @@
 
 package vm
 
-import "github.com/go-quickjs/go-quickjs/internal/jit/ssa"
+import "github.com/darrenoakey/uiproof-quickjs/internal/jit/ssa"
 
 // The methods, numbered.
 const (

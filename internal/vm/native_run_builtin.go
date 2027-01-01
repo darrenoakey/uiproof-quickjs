@@ -2,7 +2,7 @@
 
 package vm
 
-import "github.com/go-quickjs/go-quickjs/internal/bytecode"
+import "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 
 // native_run.go's, from the native dispatcher's calls of built-ins on, in a
 // file of its own after the layout lock's pad BU (native_run_b_layoutpad.go),

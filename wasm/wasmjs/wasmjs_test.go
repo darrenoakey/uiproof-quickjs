@@ -12,11 +12,11 @@ import (
 	"testing"
 	"time"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
-	"github.com/go-quickjs/go-quickjs/internal/hostaccess"
-	"github.com/go-quickjs/go-quickjs/internal/vm"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/engine"
-	"github.com/go-quickjs/go-quickjs/wasm/wasmjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
+	"github.com/darrenoakey/uiproof-quickjs/internal/hostaccess"
+	"github.com/darrenoakey/uiproof-quickjs/internal/vm"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/engine"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/wasmjs"
 )
 
 // newRuntime makes a runtime with the WebAssembly namespace.

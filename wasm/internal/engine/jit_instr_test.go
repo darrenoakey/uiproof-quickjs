@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 
-	wjit "github.com/go-quickjs/go-quickjs/wasm/internal/jit"
+	wjit "github.com/darrenoakey/uiproof-quickjs/wasm/internal/jit"
 )
 
 // exitInstance instantiates src with every function compiled at its first

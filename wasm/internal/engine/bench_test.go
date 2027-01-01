@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/wasm/internal/decoder"
-	"github.com/go-quickjs/go-quickjs/wasm/wat"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/decoder"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/wat"
 )
 
 // benchInstance instantiates a module given in the text format.

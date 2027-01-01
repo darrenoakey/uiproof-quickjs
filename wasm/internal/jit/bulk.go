@@ -2,7 +2,7 @@
 
 package jit
 
-import "github.com/go-quickjs/go-quickjs/wasm/internal/module"
+import "github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 
 // The bulk instructions the code does itself: memory.size, memory.copy and
 // memory.fill of any memory, table.size and table.fill. Each backend's

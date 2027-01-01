@@ -9,9 +9,9 @@ import (
 	"sync"
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/ast"
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	"github.com/go-quickjs/go-quickjs/internal/fold"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ast"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/fold"
 )
 
 // The register form's frame: r0 the function, r1 its this, the parameters
@@ -661,9 +661,11 @@ type gen struct {
 }
 
 type loop struct {
-	label     labelSet
-	brk, cont *mark
-	isLoop    bool
+	label         labelSet
+	brk, cont     *mark
+	isLoop        bool
+	coverageForOf ast.Node
+	afterCoverage *mark
 	// named says the statement is a labelled one that is no loop or
 	// switch: only a break naming it leaves it.
 	named bool
@@ -1430,6 +1432,9 @@ func (g *gen) body() {
 		// A resumption goes on from here where the frame was suspended.
 		g.emit(bytecode.MakeR(bytecode.RGenEntry, 0, 0, 0, 0))
 	}
+	if g.fn.Debug != nil && g.fn.Debug.CoverageEntry != 0 {
+		g.aux(g.cold(bytecode.RDebug, 0, 2, 0), g.fn.Debug.CoverageEntry-1)
+	}
 	if g.nfar > 0 {
 		// The far bindings start undefined, as the near ones the call
 		// makes (Inits).
@@ -1669,6 +1674,7 @@ func (g *gen) switchStmt(n *ast.SwitchStmt, label labelSet) {
 	}
 	for i, c := range n.Cases {
 		g.bind(bodies[i])
+		g.coverageMark(&n.Cases[i])
 		g.list(c.Body)
 		if g.err != "" {
 			return
@@ -1920,10 +1926,16 @@ func (g *gen) stmt(s ast.Stmt) {
 		// always leaves the list, which a block's or an if's compile
 		// sets.
 		g.leaves = fold.Leaves(s, g.leaves)
+		_, forIn := s.(*ast.ForInStmt)
+		_, forOf := s.(*ast.ForOfStmt)
+		if !g.leaves && !forIn && !forOf {
+			g.coverageEnd(s)
+		}
 	}()
 	label := g.label
 	g.label = nil
 	g.debugMark(s.Pos())
+	g.coverageMark(s)
 	switch n := s.(type) {
 	case *ast.ExprStmt:
 		g.exprStmt(n.X)
@@ -2018,6 +2030,7 @@ func (g *gen) stmt(s ast.Stmt) {
 		g.stmt(n.Body)
 		g.bind(test)
 		g.debugMark(n.Test.Pos())
+		g.coverageMark(n.Test)
 		g.cond(n.Test, true, body)
 		g.bind(l.brk)
 		g.popLoop()
@@ -2029,6 +2042,7 @@ func (g *gen) stmt(s ast.Stmt) {
 		g.stmt(n.Body)
 		g.bind(l.cont)
 		g.debugMark(n.Test.Pos())
+		g.coverageMark(n.Test)
 		g.cond(n.Test, true, body)
 		g.bind(l.brk)
 		g.popLoop()
@@ -2038,7 +2052,11 @@ func (g *gen) stmt(s ast.Stmt) {
 			g.fail("a break without its target")
 			return
 		}
-		g.leave(g.protsOutside(l, false), func() { g.jump(bytecode.MakeR(bytecode.RJmp, 0, 0, 0, 0), l.brk, false) })
+		target := l.brk
+		if l.afterCoverage != nil {
+			target = l.afterCoverage
+		}
+		g.leaveWithCoverage(g.protsOutside(l, false), func() { g.jump(bytecode.MakeR(bytecode.RJmp, 0, 0, 0, 0), target, false) }, l)
 	case *ast.ContinueStmt:
 		l := g.findLoop(n.Label, true)
 		if l == nil {
@@ -2069,10 +2087,10 @@ func (g *gen) stmt(s ast.Stmt) {
 		g.withStmt(n)
 	case *ast.ForOfStmt:
 		g.resetCompletion()
-		g.forOfStmt(n.Left, n.Right, n.Body, n.Await, false, label, n.Start)
+		g.forOfStmt(n.Left, n.Right, n.Body, n.Await, false, label, n.Start, n)
 	case *ast.ForInStmt:
 		g.resetCompletion()
-		g.forOfStmt(n.Left, n.Right, n.Body, false, true, label, n.Start)
+		g.forOfStmt(n.Left, n.Right, n.Body, false, true, label, n.Start, n)
 	case *ast.ClassDecl:
 		g.storeIdent(n.Class.Name, n.Class, false)
 	case *ast.FieldInit:
@@ -2112,9 +2130,11 @@ func (g *gen) ret(e ast.Expr) {
 		els := g.newMark()
 		g.cond(c.Test, false, els)
 		mark := g.top
+		g.coverageMark(c.Cons)
 		g.ret(c.Cons)
 		g.top = mark
 		g.bind(els)
+		g.coverageMark(c.Alt)
 		g.ret(c.Alt)
 		return
 	}
@@ -2223,6 +2243,7 @@ func (g *gen) forLoop(n *ast.ForStmt, label labelSet) {
 	if n.Update != nil {
 		mark := g.top
 		g.debugMark(n.Update.Pos())
+		g.coverageMark(n.Update)
 		g.discard(n.Update)
 		g.top = mark
 	}
@@ -2230,6 +2251,7 @@ func (g *gen) forLoop(n *ast.ForStmt, label labelSet) {
 	if n.Test != nil {
 		mark := g.top
 		g.debugMark(n.Test.Pos())
+		g.coverageMark(n.Test)
 		g.cond(n.Test, true, body)
 		g.top = mark
 	} else {
@@ -2365,6 +2387,7 @@ func (g *gen) discard(e ast.Expr) {
 		if a, ok := n.Right.(*ast.Assign); ok && n.Op != ast.OpNullish && g.rec.AppendOf(a) != nil {
 			skip := g.newMark()
 			g.cond(n.Left, n.Op == ast.OpOr, skip)
+			g.coverageMark(n.Right)
 			g.discard(a)
 			g.bind(skip)
 			return
@@ -2726,9 +2749,11 @@ func (g *gen) expr(e ast.Expr, dst int) int {
 		d := g.dest(dst)
 		els, end := g.newMark(), g.newMark()
 		g.cond(n.Test, false, els)
+		g.coverageMark(n.Cons)
 		g.into(n.Cons, d)
 		g.jump(bytecode.MakeR(bytecode.RJmp, 0, 0, 0, 0), end, false)
 		g.bind(els)
+		g.coverageMark(n.Alt)
 		g.into(n.Alt, d)
 		g.bind(end)
 		return d
@@ -3228,6 +3253,7 @@ func (g *gen) logical(n *ast.Logical, dst int) int {
 	case ast.OpOr:
 		g.jump(bytecode.MakeR(bytecode.RJmpT, 0, r16(d), 0, 0), end, false)
 	}
+	g.coverageMark(n.Right)
 	g.into(n.Right, d)
 	g.bind(end)
 	return d
@@ -3341,7 +3367,7 @@ func (g *gen) deleteMember(n *ast.Unary, m *ast.Member, dst int) int {
 	if m.Optional {
 		mm := *m
 		mm.Optional = false
-		mm.Object = g.optionalLink(m.Object)
+		mm.Object = g.optionalLink(m.Object, m)
 		m = &mm
 	}
 	if _, isSuper := m.Object.(*ast.Super); isSuper {
@@ -3452,20 +3478,24 @@ func (g *gen) cond(e ast.Expr, when bool, target *mark) {
 		case n.Op == ast.OpAnd && when:
 			skip := g.newMark()
 			g.cond(n.Left, false, skip)
+			g.coverageMark(n.Right)
 			g.cond(n.Right, true, target)
 			g.bind(skip)
 			return
 		case n.Op == ast.OpAnd:
 			g.cond(n.Left, false, target)
+			g.coverageMark(n.Right)
 			g.cond(n.Right, false, target)
 			return
 		case n.Op == ast.OpOr && when:
 			g.cond(n.Left, true, target)
+			g.coverageMark(n.Right)
 			g.cond(n.Right, true, target)
 			return
 		case n.Op == ast.OpOr:
 			skip := g.newMark()
 			g.cond(n.Left, true, skip)
+			g.coverageMark(n.Right)
 			g.cond(n.Right, false, target)
 			g.bind(skip)
 			return
@@ -4280,7 +4310,7 @@ func (g *gen) member(n *ast.Member, dst int) int {
 	if n.Optional {
 		m := *n
 		m.Optional = false
-		m.Object = g.optionalLink(n.Object)
+		m.Object = g.optionalLink(n.Object, n)
 		return g.member(&m, dst)
 	}
 	if id, ok := n.Object.(*ast.Ident); ok {
@@ -4943,6 +4973,51 @@ func (g *gen) debugMark(pos int) {
 		b = 1
 	}
 	g.aux(g.cold(bytecode.RDebug, 0, b, 0), m.Index)
+}
+
+// coverageMark emits independent native observation operations at the actual
+// AST edge. The ordinary debugger's pos-indexed marker is never overwritten.
+func (g *gen) coverageMark(node ast.Node) {
+	if g.fn.Debug == nil {
+		return
+	}
+	for _, index := range g.rec.coverageAt(node) {
+		if kind := g.fn.Debug.Coverage[index].Kind; kind == "continuation" || kind == "finally" {
+			continue
+		}
+		g.at(node.Pos())
+		g.aux(g.cold(bytecode.RDebug, 0, 2, 0), index)
+	}
+}
+
+func (g *gen) coverageFinally(node *ast.TryStmt) {
+	if g.fn.Debug == nil || node == nil {
+		return
+	}
+	position := g.cur
+	defer func() { g.cur = position }()
+	for _, index := range g.rec.coverageAt(node) {
+		if g.fn.Debug.Coverage[index].Kind != "finally" {
+			continue
+		}
+		g.at(int(g.fn.Debug.Coverage[index].Start))
+		g.aux(g.cold(bytecode.RDebug, 0, 2, 0), index)
+	}
+}
+
+func (g *gen) coverageEnd(node ast.Node) {
+	if g.fn.Debug == nil {
+		return
+	}
+	position := g.cur
+	defer func() { g.cur = position }()
+	for _, index := range g.rec.coverageAt(node) {
+		if g.fn.Debug.Coverage[index].Kind != "continuation" {
+			continue
+		}
+		g.at(int(g.fn.Debug.Coverage[index].Start))
+		g.aux(g.cold(bytecode.RDebug, 0, 2, 0), index)
+	}
 }
 
 // keyedSite gives the keyed store at pc, a set_index or a define_index, a

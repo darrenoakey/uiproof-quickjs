@@ -3,8 +3,8 @@ package main
 import (
 	"math"
 
-	. "github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
-	rd "github.com/go-quickjs/go-quickjs/wasm/internal/engine/internal/regdef"
+	. "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
+	rd "github.com/darrenoakey/uiproof-quickjs/wasm/internal/engine/internal/regdef"
 )
 
 // storeRef stores the pointer in R9 at the address in R8, plainly while the

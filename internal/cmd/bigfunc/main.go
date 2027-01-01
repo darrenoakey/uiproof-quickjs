@@ -28,7 +28,7 @@
 // would print but runs out of memory on package vm:
 //
 //	go run ./internal/cmd/bigfunc -pkg ./cmd/qjs -force runReg -o /tmp/big.exe \
-//		-gcflags github.com/go-quickjs/go-quickjs/internal/vm=-m -out /tmp/big-m.txt
+//		-gcflags github.com/darrenoakey/uiproof-quickjs/internal/vm=-m -out /tmp/big-m.txt
 //	go run ./internal/cmd/bigfunc -costs -out /tmp/costs.txt
 package main
 

@@ -5,7 +5,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/vm/internal/snapgen"
+	"github.com/darrenoakey/uiproof-quickjs/internal/vm/internal/snapgen"
 )
 
 // The snapshot's answers and askers are jitRegFeedback's methods, all of

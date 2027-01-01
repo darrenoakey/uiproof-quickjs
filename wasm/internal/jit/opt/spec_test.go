@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/wasm/internal/decoder"
-	wjit "github.com/go-quickjs/go-quickjs/wasm/internal/jit"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/wast"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/decoder"
+	wjit "github.com/darrenoakey/uiproof-quickjs/wasm/internal/jit"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/wast"
 )
 
 // TestBuildSpec builds every defined function of every module of the spec

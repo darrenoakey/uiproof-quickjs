@@ -10,7 +10,7 @@ package hostaccess
 import (
 	"fmt"
 
-	"github.com/go-quickjs/go-quickjs/internal/vm"
+	"github.com/darrenoakey/uiproof-quickjs/internal/vm"
 )
 
 var (

@@ -1,6 +1,6 @@
 package nativegen
 
-import . "github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
+import . "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
 
 // ownName is amd64's: the object in rS, back at ret with the name's address in
 // rC. r8 and r9 are its scratch.

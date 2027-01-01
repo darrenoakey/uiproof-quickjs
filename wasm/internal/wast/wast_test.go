@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/wasm/internal/text"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/text"
 )
 
 const sample = `;; A script with every kind of command.

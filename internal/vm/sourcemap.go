@@ -5,8 +5,8 @@ import (
 	"strings"
 	"weak"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	"github.com/go-quickjs/go-quickjs/internal/sourcemap"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/sourcemap"
 )
 
 // Stack traces through source maps, as Node's --enable-source-maps writes

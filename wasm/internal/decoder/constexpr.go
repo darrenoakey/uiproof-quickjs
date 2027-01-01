@@ -1,6 +1,6 @@
 package decoder
 
-import "github.com/go-quickjs/go-quickjs/wasm/internal/module"
+import "github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 
 const (
 	opEnd     = 0x0b

@@ -1,9 +1,9 @@
 package main
 
 import (
-	. "github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
-	rd "github.com/go-quickjs/go-quickjs/wasm/internal/engine/internal/regdef"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/opcode"
+	. "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
+	rd "github.com/darrenoakey/uiproof-quickjs/wasm/internal/engine/internal/regdef"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/opcode"
 )
 
 // The SIMD operators on arm64: ASIMD (NEON), which every arm64 CPU has,

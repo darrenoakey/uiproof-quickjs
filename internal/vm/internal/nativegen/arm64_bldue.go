@@ -1,7 +1,7 @@
 package nativegen
 
 import (
-	. "github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
+	. "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
 )
 
 // blRunWorkARM64 puts in rC the work of the run a return at rIP ends, as

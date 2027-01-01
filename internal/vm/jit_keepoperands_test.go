@@ -7,7 +7,7 @@ import (
 	"testing"
 	"weak"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // What native code hands a call as bare words -- a call's operands, its

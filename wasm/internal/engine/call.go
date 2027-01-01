@@ -1,6 +1,6 @@
 package engine
 
-import "github.com/go-quickjs/go-quickjs/wasm/internal/module"
+import "github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 
 // frameAt returns the frame object for call depth d, reused from one call
 // to the next.

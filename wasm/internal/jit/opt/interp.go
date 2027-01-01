@@ -1,8 +1,8 @@
 package opt
 
 import (
-	wjit "github.com/go-quickjs/go-quickjs/wasm/internal/jit"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/opcode"
+	wjit "github.com/darrenoakey/uiproof-quickjs/wasm/internal/jit"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/opcode"
 )
 
 // The instructions the interpreter's code runs for the tier's (OpGoOp

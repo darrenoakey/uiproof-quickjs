@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // FS describes the filesystem access a runtime is given.

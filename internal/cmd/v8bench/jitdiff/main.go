@@ -73,7 +73,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/go-quickjs/go-quickjs/internal/cmd/v8bench/internal/lockbuild"
+	"github.com/darrenoakey/uiproof-quickjs/internal/cmd/v8bench/internal/lockbuild"
 )
 
 var (

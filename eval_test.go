@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // `eval(src)` written as a plain call runs its code in the caller's scope: it

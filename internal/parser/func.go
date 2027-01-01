@@ -3,8 +3,8 @@ package parser
 import (
 	"slices"
 
-	"github.com/go-quickjs/go-quickjs/internal/ast"
-	"github.com/go-quickjs/go-quickjs/internal/lexer"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ast"
+	"github.com/darrenoakey/uiproof-quickjs/internal/lexer"
 )
 
 // parseFunction parses a function expression or declaration, with the
@@ -460,6 +460,10 @@ func (p *parser) parseArrowBody(params []ast.Expr, start int, async bool) ast.Ex
 		expr := p.parseAssign()
 		ret := p.nodes.returns.alloc()
 		ret.Arg, ret.Start = expr, bodyStart
+		// The return is synthetic, but its expression is the actual
+		// consumed source body. Record that exact interval, not a guessed
+		// return keyword or unavailable statement range.
+		p.rememberSpan(ret, bodyStart)
 		fn.Body = p.nodes.oneStmt(ret)
 		fn.ExprBody = true
 		// A concise body ends wherever the expression did, which is just

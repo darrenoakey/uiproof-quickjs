@@ -4,7 +4,7 @@ import (
 	"sync"
 	"unicode/utf16"
 
-	"github.com/go-quickjs/go-quickjs/internal/wtf8"
+	"github.com/darrenoakey/uiproof-quickjs/internal/wtf8"
 )
 
 // Regexp is a compiled pattern.

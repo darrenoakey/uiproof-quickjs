@@ -8,7 +8,7 @@ import (
 	"sync"
 	"testing"
 
-	wjit "github.com/go-quickjs/go-quickjs/wasm/internal/jit"
+	wjit "github.com/darrenoakey/uiproof-quickjs/wasm/internal/jit"
 )
 
 // TestWorkspaceReuse compiles a module's functions one after another and

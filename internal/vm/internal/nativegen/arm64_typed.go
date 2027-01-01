@@ -1,8 +1,8 @@
 package nativegen
 
 import (
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	. "github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	. "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
 )
 
 // typedARM64 is the typed variant's own handlers on arm64: amd64's

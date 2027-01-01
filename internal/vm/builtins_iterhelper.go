@@ -3,7 +3,7 @@ package vm
 import (
 	"math"
 
-	"github.com/go-quickjs/go-quickjs/internal/jsnum"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jsnum"
 )
 
 // Iterator helpers.

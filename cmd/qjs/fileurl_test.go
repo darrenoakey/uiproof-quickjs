@@ -6,8 +6,8 @@ import (
 	"runtime"
 	"testing"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
-	"github.com/go-quickjs/go-quickjs/stdlib"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
+	"github.com/darrenoakey/uiproof-quickjs/stdlib"
 )
 
 // TestFileURLIsPathToFileURL checks that the URL qjs gives a file --

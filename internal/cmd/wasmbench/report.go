@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/go-quickjs/go-quickjs/internal/cmd/wasmbench/internal/worker"
+	"github.com/darrenoakey/uiproof-quickjs/internal/cmd/wasmbench/internal/worker"
 )
 
 // A cell is what the samples of one workload on one engine came to. Times

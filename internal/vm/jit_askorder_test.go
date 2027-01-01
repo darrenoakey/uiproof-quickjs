@@ -7,8 +7,8 @@ import (
 	"slices"
 	"testing"
 
-	jitcompile "github.com/go-quickjs/go-quickjs/internal/jit/compile"
-	"github.com/go-quickjs/go-quickjs/internal/jit/ir"
+	jitcompile "github.com/darrenoakey/uiproof-quickjs/internal/jit/compile"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ir"
 )
 
 // A register compile's feedback answers each question the same whichever

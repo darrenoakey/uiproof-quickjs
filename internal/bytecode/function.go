@@ -238,6 +238,10 @@ const (
 
 // FunctionDebug is a function's record for a debugger.
 type FunctionDebug struct {
+	// Coverage includes exact parser ranges even for statically dropped
+	// branches. CoverageEntry is the one-based entry in this independent catalog.
+	Coverage      []CoverageRange
+	CoverageEntry uint32
 	// Statements are where the statements begin.
 	Statements []Statement
 	// State is the VM's own record of the function: which statements have
@@ -247,6 +251,12 @@ type FunctionDebug struct {
 
 // Statement is where a statement begins in code compiled for a debugger: a
 // place it can stop, its register code's debug instruction of its index.
+// CoverageRange is an original parser- or function-proven source span.
+type CoverageRange struct {
+	Start, End int32
+	Kind       string
+}
+
 type Statement struct {
 	// Pos is the byte offset in the script's text the statement starts at.
 	Pos int32

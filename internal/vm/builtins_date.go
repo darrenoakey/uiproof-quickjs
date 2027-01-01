@@ -51,7 +51,18 @@ func (r *Runtime) dateEnv() *date.Environment {
 	if r.dates != nil {
 		return r.dates
 	}
-	opts := date.Options{Source: r.intlSource(), TimeZone: r.timeZone, Now: r.clock, Compat: r.intlCompat()}
+	return r.makeDateEnv(r.clock)
+}
+
+// SetDateNameReference prepares the locale/time-zone display-name cache from
+// a deterministic reference instant without granting Date.now() access to
+// a host clock. A later clock/locale/zone setter intentionally invalidates it.
+func (r *Runtime) SetDateNameReference(reference time.Time) {
+	r.makeDateEnv(func() time.Time { return reference })
+}
+
+func (r *Runtime) makeDateEnv(reference func() time.Time) *date.Environment {
+	opts := date.Options{Source: r.intlSource(), TimeZone: r.timeZone, Now: reference, Compat: r.intlCompat()}
 	if loc, err := intl.ParseLocale(r.Locale()); err == nil {
 		opts.Locale = &loc
 	}

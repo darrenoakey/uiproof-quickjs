@@ -1,8 +1,8 @@
 package jit
 
 import (
-	"github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 )
 
 // The registers. X0 holds the context, X19 the frame's slots (L), X20

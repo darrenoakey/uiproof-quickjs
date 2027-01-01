@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/go-quickjs/go-quickjs/wasm"
+	"github.com/darrenoakey/uiproof-quickjs/wasm"
 )
 
 // TestMemoryLimitBytes checks that WithMemoryLimit bounds what a runtime's

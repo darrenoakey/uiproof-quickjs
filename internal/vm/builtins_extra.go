@@ -10,8 +10,8 @@ import (
 	"unicode/utf8"
 
 	intl "github.com/go-quickjs/go-intl"
-	"github.com/go-quickjs/go-quickjs/internal/jsnum"
-	"github.com/go-quickjs/go-quickjs/internal/wtf8"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jsnum"
+	"github.com/darrenoakey/uiproof-quickjs/internal/wtf8"
 )
 
 // The remainder of the standard library.

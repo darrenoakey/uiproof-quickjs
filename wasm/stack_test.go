@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/wasm"
+	"github.com/darrenoakey/uiproof-quickjs/wasm"
 )
 
 // bigFrames is a module whose "down" calls itself n times, each frame

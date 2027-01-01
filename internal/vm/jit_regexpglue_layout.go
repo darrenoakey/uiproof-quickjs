@@ -6,8 +6,8 @@ import (
 	"reflect"
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/abi"
-	"github.com/go-quickjs/go-quickjs/internal/regexp"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/abi"
+	"github.com/darrenoakey/uiproof-quickjs/internal/regexp"
 )
 
 // RegExpLayout is what internal/vm/internal/regexpgen reads of package vm's
@@ -55,9 +55,9 @@ func RegExpLayout() (offsets, sizes map[string]uintptr, consts map[string]uint64
 	}
 	for _, t := range types {
 		name := t.Name()
-		if name == "matchBlock[[1]github.com/go-quickjs/go-quickjs/internal/vm.Value,[1]github.com/go-quickjs/go-quickjs/internal/vm.String]" {
+		if name == "matchBlock[[1]github.com/darrenoakey/uiproof-quickjs/internal/vm.Value,[1]github.com/darrenoakey/uiproof-quickjs/internal/vm.String]" {
 			name = "matchBlock1"
-		} else if name == "rxArrBlock[[1]github.com/go-quickjs/go-quickjs/internal/vm.Value,[1]github.com/go-quickjs/go-quickjs/internal/vm.rxStrSlot]" {
+		} else if name == "rxArrBlock[[1]github.com/darrenoakey/uiproof-quickjs/internal/vm.Value,[1]github.com/darrenoakey/uiproof-quickjs/internal/vm.rxStrSlot]" {
 			name = "rxArrBlock1"
 		}
 		sizes[name] = t.Size()

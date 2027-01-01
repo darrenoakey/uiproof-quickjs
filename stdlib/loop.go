@@ -44,7 +44,7 @@ import (
 	"sync"
 	"time"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // Loop runs the work a runtime has waiting: the microtasks a promise queues,
@@ -256,7 +256,7 @@ func (l *Loop) Run(ctx context.Context) error {
 			}
 			continue
 		}
-		if l.rt.HasPendingJobs() {
+		if l.rt.HasRunnableSharedJobs() {
 			continue
 		}
 

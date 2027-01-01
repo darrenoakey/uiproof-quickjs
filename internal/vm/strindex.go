@@ -3,7 +3,7 @@ package vm
 import (
 	"unicode/utf16"
 
-	"github.com/go-quickjs/go-quickjs/internal/wtf8"
+	"github.com/darrenoakey/uiproof-quickjs/internal/wtf8"
 )
 
 // nearPoint reads a code point near either end of a flat string without

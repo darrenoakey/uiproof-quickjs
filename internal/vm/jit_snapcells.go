@@ -2,7 +2,7 @@
 
 package vm
 
-import "github.com/go-quickjs/go-quickjs/internal/jit/abi"
+import "github.com/darrenoakey/uiproof-quickjs/internal/jit/abi"
 
 // CellsPool derived on the worker (jit_snapderive.go): the pool the code
 // takes its captured registers' cells from, which the answer reads of the

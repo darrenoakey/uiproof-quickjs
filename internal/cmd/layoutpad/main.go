@@ -149,8 +149,8 @@ import (
 const (
 	vmDir      = "internal/vm"
 	targetsRel = "internal/vm/layoutlock.txt"
-	vmPrefix   = "github.com/go-quickjs/go-quickjs/internal/vm."
-	modPrefix  = "github.com/go-quickjs/go-quickjs/"
+	vmPrefix   = "github.com/darrenoakey/uiproof-quickjs/internal/vm."
+	modPrefix  = "github.com/darrenoakey/uiproof-quickjs/"
 	// codeMod and dataMod are what a target is modulo: the op cache's 4 KB
 	// for code, the cache line for data.
 	codeMod = 4096
@@ -917,7 +917,7 @@ func repoRoot() (string, error) {
 func isModule(gomod []byte) bool {
 	for _, line := range strings.Split(string(gomod), "\n") {
 		if f := strings.Fields(line); len(f) == 2 && f[0] == "module" {
-			return f[1] == "github.com/go-quickjs/go-quickjs"
+			return f[1] == "github.com/darrenoakey/uiproof-quickjs"
 		}
 	}
 	return false

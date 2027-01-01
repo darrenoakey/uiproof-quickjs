@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"math/big"
 
-	"github.com/go-quickjs/go-quickjs/internal/ast"
-	"github.com/go-quickjs/go-quickjs/internal/lexer"
-	"github.com/go-quickjs/go-quickjs/internal/regexp"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ast"
+	"github.com/darrenoakey/uiproof-quickjs/internal/lexer"
+	"github.com/darrenoakey/uiproof-quickjs/internal/regexp"
 )
 
 // binPrec maps a token's TokCode to its binary operator precedence, or 0 for
@@ -104,8 +104,11 @@ func isAssignCode(c lexer.TokCode) bool {
 }
 
 // parseExpr parses a full Expression, including the comma operator.
-func (p *parser) parseExpr() ast.Expr {
+func (p *parser) parseExpr() (result ast.Expr) {
 	start := p.tok.Pos
+	if p.spans != nil {
+		defer func() { p.rememberSpan(result, start) }()
+	}
 	first := p.parseAssign()
 	if p.tok.Code != lexer.TokComma {
 		return first
@@ -138,7 +141,11 @@ func (p *parser) parseExprFrom(left ast.Expr) ast.Expr {
 }
 
 // parseAssign parses an AssignmentExpression.
-func (p *parser) parseAssign() ast.Expr {
+func (p *parser) parseAssign() (result ast.Expr) {
+	if p.spans != nil {
+		start := p.tok.Pos
+		defer func() { p.rememberSpan(result, start) }()
+	}
 	peak := p.enter()
 
 	// This is where an arrow function may begin, whatever position the
@@ -291,13 +298,23 @@ func (p *parser) isCallTarget(target ast.Expr) bool {
 	return true
 }
 
+// coveragePositionAfterSemicolon is the exact consumed token end or the
+// known single-byte explicit semicolon just ahead, matching producer
+// suspend continuation source positions without consuming that token.
+func (p *parser) coveragePositionAfterSemicolon() int {
+	if p.tok.Code == lexer.TokSemi {
+		return p.tok.Pos + 1
+	}
+	return p.prevEnd
+}
+
 // parseYield parses a yield expression. The operand is optional, and a newline
 // after `yield` terminates the expression.
 func (p *parser) parseYield() ast.Expr {
 	start := p.tok.Pos
 	p.next()
 	if p.canInsertSemicolon() {
-		return &ast.Yield{Start: start}
+		return &ast.Yield{Start: start, Continuation: p.coveragePositionAfterSemicolon()}
 	}
 	delegate := p.eatPunct("*")
 	// Without a delegate, these tokens all end the expression rather than
@@ -306,10 +323,11 @@ func (p *parser) parseYield() ast.Expr {
 		switch {
 		case p.isPunct(")"), p.isPunct("]"), p.isPunct("}"), p.isPunct(","),
 			p.isPunct(";"), p.isPunct(":"):
-			return &ast.Yield{Start: start}
+			return &ast.Yield{Start: start, Continuation: p.coveragePositionAfterSemicolon()}
 		}
 	}
-	return &ast.Yield{Arg: p.parseAssign(), Delegate: delegate, Start: start}
+	arg := p.parseAssign()
+	return &ast.Yield{Arg: arg, Delegate: delegate, Start: start, Continuation: p.coveragePositionAfterSemicolon()}
 }
 
 // parseConditional parses a ConditionalExpression.
@@ -321,6 +339,7 @@ func (p *parser) parseConditionalFrom(test ast.Expr) ast.Expr {
 	if p.tok.Code != lexer.TokQuestion || p.bareArrow(test) {
 		return test
 	}
+	questionStart := p.tok.Pos
 	p.next()
 	// The first branch is an AssignmentExpression with `in` permitted whatever
 	// the surroundings say -- the grammar spells it [+In] -- because the colon
@@ -330,9 +349,12 @@ func (p *parser) parseConditionalFrom(test ast.Expr) ast.Expr {
 	saved := p.noIn
 	p.noIn = false
 	cons := p.parseAssign()
+	p.rememberSpan(cons, questionStart)
 	p.noIn = saved
+	colonStart := p.tok.Pos
 	p.expect(lexer.TokColon, ":")
 	alt := p.parseAssign()
+	p.rememberSpan(alt, colonStart)
 	return p.nodes.conditional(test, cons, alt)
 }
 
@@ -359,8 +381,10 @@ func (p *parser) parseBinaryFrom(left ast.Expr, minPrec int) ast.Expr {
 			return left
 		}
 		op := tokAstOp[code]
+		operatorStart := p.tok.Pos
 		p.next()
 
+		rightStart := p.tok.Pos
 		var right ast.Expr
 		if code == lexer.TokExp {
 			// Right-associative: recurse at one below its own precedence.
@@ -377,6 +401,10 @@ func (p *parser) parseBinaryFrom(left ast.Expr, minPrec int) ast.Expr {
 			p.peak = max(p.peak, peak)
 		}
 
+		if code == lexer.TokLogAnd || code == lexer.TokLogOr || code == lexer.TokNullish {
+			rightStart = operatorStart
+		}
+		p.rememberSpan(right, rightStart)
 		if cat != nil {
 			if code == lexer.TokPlus && cat.add(right) {
 				continue
@@ -481,7 +509,8 @@ func (p *parser) parseUnary() ast.Expr {
 			p.errorf("\"await\" is not allowed in a parameter list")
 		}
 		p.next()
-		return &ast.Await{Arg: p.parseUnaryOperand(), Start: start}
+		arg := p.parseUnaryOperand()
+		return &ast.Await{Arg: arg, Start: start, Continuation: p.coveragePositionAfterSemicolon()}
 	}
 
 	return p.parsePostfix()
@@ -713,6 +742,7 @@ func (p *parser) parseCallTail(expr ast.Expr, allowCall bool) ast.Expr {
 				return expr
 			}
 			optional = true
+			optionalStart := p.tok.Pos
 			p.next()
 			switch p.tok.Code {
 			case lexer.TokLParen:
@@ -738,6 +768,7 @@ func (p *parser) parseCallTail(expr ast.Expr, allowCall bool) ast.Expr {
 				}
 				expr = p.nodes.memberOf(expr, prop, false, true)
 			}
+			p.rememberSpan(expr, optionalStart)
 			p.grow()
 
 		case lexer.TokDot, lexer.TokLBracket:

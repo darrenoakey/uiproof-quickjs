@@ -13,9 +13,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/wasm"
-	"github.com/go-quickjs/go-quickjs/wasm/sys"
-	"github.com/go-quickjs/go-quickjs/wasm/wasi"
+	"github.com/darrenoakey/uiproof-quickjs/wasm"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/sys"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/wasi"
 )
 
 // testsuiteSpec is a test's JSON specification in wasi-testsuite's legacy

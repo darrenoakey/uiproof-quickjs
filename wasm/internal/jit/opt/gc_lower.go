@@ -2,7 +2,7 @@
 
 package opt
 
-import "github.com/go-quickjs/go-quickjs/wasm/internal/opcode"
+import "github.com/darrenoakey/uiproof-quickjs/wasm/internal/opcode"
 
 // goCount is the number of operands of instruction Go runs v, which its
 // staging in the call area takes.

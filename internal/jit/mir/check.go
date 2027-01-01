@@ -5,7 +5,7 @@ import (
 	"slices"
 	"sort"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/ssa"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ssa"
 )
 
 // CheckAllocations, if set, has every compile check its register

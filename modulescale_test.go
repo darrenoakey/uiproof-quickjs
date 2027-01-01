@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // TestModuleChainLinksInLinearTime pins that linking a chain of modules takes

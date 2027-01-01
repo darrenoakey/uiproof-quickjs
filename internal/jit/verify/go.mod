@@ -1,13 +1,13 @@
-module github.com/go-quickjs/go-quickjs/internal/jit/verify
+module github.com/darrenoakey/uiproof-quickjs/internal/jit/verify
 
 go 1.25.0
 
 // The emitters under test are go-quickjs's own, from the checkout this
 // module is in. The disassemblers are a dependency of this module only.
-replace github.com/go-quickjs/go-quickjs => ../../..
+replace github.com/darrenoakey/uiproof-quickjs => ../../..
 
 require (
-	github.com/go-quickjs/go-quickjs v0.0.0-00010101000000-000000000000
+	github.com/darrenoakey/uiproof-quickjs v0.0.0-00010101000000-000000000000
 	golang.org/x/arch v0.22.0
 )
 

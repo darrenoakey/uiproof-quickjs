@@ -1,8 +1,8 @@
 package ssa
 
 import (
-	"github.com/go-quickjs/go-quickjs/internal/jit/abi"
-	"github.com/go-quickjs/go-quickjs/internal/jit/ir"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/abi"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ir"
 )
 
 // OperandFeedback is Feedback that knows what the operands of an

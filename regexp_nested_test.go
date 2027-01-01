@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // TestRegExpNestedCountedQuantifiersEnd pins that a counted quantifier

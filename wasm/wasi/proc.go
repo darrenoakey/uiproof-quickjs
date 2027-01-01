@@ -4,9 +4,9 @@ import (
 	"context"
 	"io"
 
-	"github.com/go-quickjs/go-quickjs/wasm/api"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/sysfs"
-	"github.com/go-quickjs/go-quickjs/wasm/sys"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/api"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/sysfs"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/sys"
 )
 
 // procExit closes the calling module with the exit code and ends the call

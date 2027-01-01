@@ -15,11 +15,11 @@ import (
 	"unsafe"
 	"weak"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit"
-	"github.com/go-quickjs/go-quickjs/internal/jit/baseline"
-	"github.com/go-quickjs/go-quickjs/internal/jit/zone"
-	"github.com/go-quickjs/go-quickjs/internal/vm/baselineroutines"
-	"github.com/go-quickjs/go-quickjs/internal/vm/internal/baselinegen"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/baseline"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/zone"
+	"github.com/darrenoakey/uiproof-quickjs/internal/vm/baselineroutines"
+	"github.com/darrenoakey/uiproof-quickjs/internal/vm/internal/baselinegen"
 )
 
 // blRoutinesSrc stores pointers by every routine of the process's that

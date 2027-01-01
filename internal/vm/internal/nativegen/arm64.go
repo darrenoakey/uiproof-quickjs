@@ -2,9 +2,9 @@ package nativegen
 
 import (
 	"fmt"
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 
-	. "github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
+	. "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
 )
 
 // arm64's handlers are amd64's (amd64.go) in arm64's instructions: the

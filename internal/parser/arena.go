@@ -3,7 +3,7 @@ package parser
 import (
 	"sync"
 
-	"github.com/go-quickjs/go-quickjs/internal/ast"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ast"
 )
 
 // slab hands out pointers to elements of a pre-allocated block, turning N

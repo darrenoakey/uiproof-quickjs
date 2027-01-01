@@ -3,10 +3,10 @@ package nativegen
 import (
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/abi"
-	"github.com/go-quickjs/go-quickjs/internal/jit/ssa"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/abi"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ssa"
 
-	. "github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
+	. "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
 )
 
 // bridgeCall is a call handler's jitCall, RCX the site's cache entry,

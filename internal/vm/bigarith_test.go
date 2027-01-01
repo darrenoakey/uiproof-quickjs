@@ -5,7 +5,7 @@ import (
 	"math/big"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // A result is made in the runtime's scratch (bigTmp), then a BigInt of its

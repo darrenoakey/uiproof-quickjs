@@ -11,9 +11,9 @@ import (
 	"log"
 	"os"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/baseline"
-	"github.com/go-quickjs/go-quickjs/internal/vm"
-	"github.com/go-quickjs/go-quickjs/internal/vm/internal/baselinegen"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/baseline"
+	"github.com/darrenoakey/uiproof-quickjs/internal/vm"
+	"github.com/darrenoakey/uiproof-quickjs/internal/vm/internal/baselinegen"
 )
 
 func main() {

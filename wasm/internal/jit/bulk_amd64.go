@@ -1,6 +1,6 @@
 package jit
 
-import "github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
+import "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
 
 // The bulk instructions on amd64 (bulk.go). A copy and a fill take AX, CX,
 // DX and SI, free once every entry is in its slot -- SI is R in a function

@@ -48,7 +48,7 @@ func TestCompilerInlining(t *testing.T) {
 		}
 	}
 	can := regexp.MustCompile(`: can inline (\S+)`)
-	const module = "github.com/go-quickjs/go-quickjs/internal/jit/"
+	const module = "github.com/darrenoakey/uiproof-quickjs/internal/jit/"
 	for _, c := range compilerInlining {
 		t.Run(c.arch+"/"+c.pkg, func(t *testing.T) {
 			t.Parallel()

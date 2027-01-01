@@ -4,7 +4,7 @@ import (
 	"context"
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 )
 
 // Val is a value of any type, where values cross between wasm and its host:

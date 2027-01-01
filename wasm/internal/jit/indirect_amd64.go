@@ -3,7 +3,7 @@ package jit
 import (
 	"math"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
 )
 
 // The calls through a table or a reference on amd64 (indirect.go). Every

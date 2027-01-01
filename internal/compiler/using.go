@@ -3,7 +3,7 @@ package compiler
 import (
 	"fmt"
 
-	"github.com/go-quickjs/go-quickjs/internal/ast"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ast"
 )
 
 // Using declarations.

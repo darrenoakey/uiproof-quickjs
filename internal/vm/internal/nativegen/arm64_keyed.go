@@ -1,6 +1,6 @@
 package nativegen
 
-import . "github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
+import . "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
 
 // keyedStore is amd64's: set_index's and define_index's store of a key
 // string by the site's keyed store cache. The object is in rS, the key's

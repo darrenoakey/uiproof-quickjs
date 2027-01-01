@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs"
+	"github.com/darrenoakey/uiproof-quickjs"
 )
 
 func TestCompileManyLocals(t *testing.T) {

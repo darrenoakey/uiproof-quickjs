@@ -1,6 +1,6 @@
 package vm
 
-import "github.com/go-quickjs/go-quickjs/internal/bytecode"
+import "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 
 // regDirectEval is direct_eval: a call
 // written eval(...), whose window holds the callee, its receiver and the
@@ -287,6 +287,12 @@ func (r *Runtime) regWithResolve(f *frame, c *regCode, pc int, w bytecode.RInstr
 // (regStatementAt), and its this the one in register 1.
 func (r *Runtime) regDebug(f *frame, c *regCode, pc int, w bytecode.RInstr, regs *[1 << 16]Value) error {
 	d := r.debug
+	if w.B() == 2 {
+		if d != nil && d.observer != nil && !d.paused {
+			r.observeCoverage(f.cl.fn, int(regAuxAt(c, pc)))
+		}
+		return nil
+	}
 	if d == nil && jitBuilt {
 		r.jitBreakMarked()
 	}
@@ -369,7 +375,7 @@ func regStatementAt(c *regCode, pc int) int {
 		return -1
 	}
 	for ; pc >= 0; pc-- {
-		if regAt(c.code, pc).Op() == bytecode.RDebug {
+		if instruction := regAt(c.code, pc); instruction.Op() == bytecode.RDebug && instruction.B() <= 1 {
 			return int(regAuxAt(c, pc))
 		}
 	}

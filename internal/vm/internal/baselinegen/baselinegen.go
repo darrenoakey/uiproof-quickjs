@@ -37,7 +37,7 @@ type Routines struct {
 }
 
 // helper is the command that prints a build's routines.
-const helper = "github.com/go-quickjs/go-quickjs/internal/vm/internal/baselinegen/cmd/routines"
+const helper = "github.com/darrenoakey/uiproof-quickjs/internal/vm/internal/baselinegen/cmd/routines"
 
 // variants are the JIT's tag sets whose builds' layouts the routines are
 // laid from, the first the files' default: where another's routines

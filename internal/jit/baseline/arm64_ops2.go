@@ -3,8 +3,8 @@
 package baseline
 
 import (
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	a64 "github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	a64 "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
 )
 
 // The arm64 templates of properties, globals, upvalues, elements and the

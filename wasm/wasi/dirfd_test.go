@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/go-quickjs/go-quickjs/wasm"
+	"github.com/darrenoakey/uiproof-quickjs/wasm"
 )
 
 // TestDirectoryDescriptorFollowsItsDirectory checks that a directory

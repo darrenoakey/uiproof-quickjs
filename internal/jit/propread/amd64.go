@@ -1,6 +1,6 @@
 package propread
 
-import . "github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
+import . "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
 
 // AMD64 emits the reads on amd64: the object in RSI, the context in RDI,
 // the key in RDX, a site's entry in RCX, R8 and R9 scratch.

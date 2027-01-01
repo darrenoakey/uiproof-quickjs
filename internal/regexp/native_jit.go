@@ -7,7 +7,7 @@ import (
 	"sync/atomic"
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/allocsize"
+	"github.com/darrenoakey/uiproof-quickjs/internal/allocsize"
 )
 
 // Native code for a pattern, as V8's Irregexp makes it.

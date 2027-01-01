@@ -41,7 +41,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/go-quickjs/go-quickjs/internal/cmd/wasmbench/internal/worker"
+	"github.com/darrenoakey/uiproof-quickjs/internal/cmd/wasmbench/internal/worker"
 )
 
 var (

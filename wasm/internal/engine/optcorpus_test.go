@@ -19,11 +19,11 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/v8bench"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/decoder"
-	wjit "github.com/go-quickjs/go-quickjs/wasm/internal/jit"
-	wopt "github.com/go-quickjs/go-quickjs/wasm/internal/jit/opt"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/wast"
+	"github.com/darrenoakey/uiproof-quickjs/internal/v8bench"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/decoder"
+	wjit "github.com/darrenoakey/uiproof-quickjs/wasm/internal/jit"
+	wopt "github.com/darrenoakey/uiproof-quickjs/wasm/internal/jit/opt"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/wast"
 )
 
 // corpusFunc is a function of the corpus TestOptCompileCorpus compiles.

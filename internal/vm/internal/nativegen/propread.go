@@ -1,6 +1,6 @@
 package nativegen
 
-import "github.com/go-quickjs/go-quickjs/internal/jit/propread"
+import "github.com/darrenoakey/uiproof-quickjs/internal/jit/propread"
 
 // propLayout is propread's view of vm's layout, which the handlers' own
 // reads and dictionary reads are emitted from (propread), as baseline

@@ -4,9 +4,9 @@ import (
 	"math/bits"
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
-	wjit "github.com/go-quickjs/go-quickjs/wasm/internal/jit"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
+	wjit "github.com/darrenoakey/uiproof-quickjs/wasm/internal/jit"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 )
 
 // GC objects on amd64. The object's pointer word is loaded from its slot

@@ -4,7 +4,7 @@ import (
 	"math"
 	"slices"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/ir"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ir"
 )
 
 // Facts across the control flow graph.

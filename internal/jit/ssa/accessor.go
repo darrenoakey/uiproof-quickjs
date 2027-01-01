@@ -1,6 +1,6 @@
 package ssa
 
-import "github.com/go-quickjs/go-quickjs/internal/jit/ir"
+import "github.com/darrenoakey/uiproof-quickjs/internal/jit/ir"
 
 // accessor is the accessor the property read or write at pc of the frame
 // being translated calls (AccessorFeedback), if any. The plan asks it of

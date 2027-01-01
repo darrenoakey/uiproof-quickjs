@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/go-quickjs/go-quickjs/internal/vm"
+	"github.com/darrenoakey/uiproof-quickjs/internal/vm"
 )
 
 // Realm is a realm of a Runtime: a global object and a set of built-ins of its
@@ -38,6 +38,9 @@ func (r *Runtime) NewRealm(opts ...RealmOption) (*Realm, error) {
 		return nil, errors.New("quickjs: a realm's sandbox must be an object of its runtime")
 	}
 	re := &Realm{rt: r, realm: r.rt.NewRealm()}
+	if c.afterEvaluate {
+		re.realm.SetAfterEvaluate()
+	}
 	if c.sandbox != nil {
 		r.rt.Contextify(re.realm, c.sandbox.v.Object())
 	}
@@ -48,7 +51,8 @@ func (r *Runtime) NewRealm(opts ...RealmOption) (*Realm, error) {
 type RealmOption func(*realmConfig)
 
 type realmConfig struct {
-	sandbox *Value
+	sandbox       *Value
+	afterEvaluate bool
 }
 
 // WithSandbox makes the realm a context of sandbox, an object of the runtime,
@@ -57,6 +61,13 @@ type realmConfig struct {
 // script of the realm declares globally becomes a property of the sandbox.
 func WithSandbox(sandbox Value) RealmOption {
 	return func(c *realmConfig) { c.sandbox = &sandbox }
+}
+
+// WithAfterEvaluate makes scripts evaluated in this realm drain their own
+// promise job queue before returning, without draining the shared queue.
+// This is the isolated Node vm microtaskMode "afterEvaluate" behavior.
+func WithAfterEvaluate() RealmOption {
+	return func(c *realmConfig) { c.afterEvaluate = true }
 }
 
 // RunProgram runs a compiled program as a script of the realm, as

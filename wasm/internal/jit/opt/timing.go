@@ -1,6 +1,6 @@
 package opt
 
-import "github.com/go-quickjs/go-quickjs/internal/jit/lsra"
+import "github.com/darrenoakey/uiproof-quickjs/internal/jit/lsra"
 
 // A Phase is a stretch of a compile that Times accounts for.
 type Phase int

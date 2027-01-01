@@ -4,7 +4,7 @@ import (
 	"runtime"
 	"testing"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // collect runs the collector enough for what it frees to be finalized, and a

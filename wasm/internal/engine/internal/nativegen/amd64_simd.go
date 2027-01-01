@@ -1,9 +1,9 @@
 package main
 
 import (
-	. "github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
-	rd "github.com/go-quickjs/go-quickjs/wasm/internal/engine/internal/regdef"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/opcode"
+	. "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
+	rd "github.com/darrenoakey/uiproof-quickjs/wasm/internal/engine/internal/regdef"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/opcode"
 )
 
 // The SIMD operators: SSE's packed instructions over a v128's two slots,

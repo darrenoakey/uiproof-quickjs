@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/go-quickjs/go-quickjs/internal/wsproto"
+	"github.com/darrenoakey/uiproof-quickjs/internal/wsproto"
 )
 
 // TestInspectBrk runs a program under --inspect-brk as a debugger attaches

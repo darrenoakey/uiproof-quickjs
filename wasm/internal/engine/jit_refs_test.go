@@ -12,7 +12,7 @@ import (
 	"testing"
 	"unsafe"
 
-	ijit "github.com/go-quickjs/go-quickjs/internal/jit"
+	ijit "github.com/darrenoakey/uiproof-quickjs/internal/jit"
 )
 
 // refsWAT exercises the reference instructions native code compiles:

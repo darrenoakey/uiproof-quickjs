@@ -8,7 +8,7 @@ import (
 	"errors"
 	"io"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // maxInflated bounds what one decompression may produce, so that a small input

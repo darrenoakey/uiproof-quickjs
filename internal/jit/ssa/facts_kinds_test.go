@@ -3,7 +3,7 @@ package ssa
 import (
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/ir"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ir"
 )
 
 // kindsCase adds to loadsCase the guards of what a value is.

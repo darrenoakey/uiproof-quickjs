@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/bignum"
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bignum"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // BigInt arithmetic on the VM's values by bignum's, math/big not among it:

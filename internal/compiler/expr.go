@@ -5,10 +5,10 @@ import (
 	"math/big"
 	"slices"
 
-	"github.com/go-quickjs/go-quickjs/internal/ast"
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	"github.com/go-quickjs/go-quickjs/internal/compiler/regcomp"
-	"github.com/go-quickjs/go-quickjs/internal/fold"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ast"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/compiler/regcomp"
+	"github.com/darrenoakey/uiproof-quickjs/internal/fold"
 )
 
 // compileExprForEffect compiles an expression whose value is discarded: a
@@ -57,11 +57,13 @@ func (c *compiler) compileExprForEffect(e ast.Expr) {
 		if n.Op != ast.OpNullish {
 			if c.ownedAppend(n.Right) {
 				c.compileExpr(n.Left)
+				c.coverageMark(n.Right)
 				c.compileOwnedAppend(n.Right.(*ast.Assign))
 				return
 			}
 			if operand := c.localAppend(n.Right); operand != nil {
 				c.compileExpr(n.Left)
+				c.coverageMark(n.Right)
 				c.compileLocalAppend(n.Right.(*ast.Assign), operand)
 				return
 			}
@@ -128,6 +130,7 @@ func (c *compiler) compileTest(test ast.Expr) {
 	case *ast.Logical:
 		if n.Op == ast.OpAnd || n.Op == ast.OpOr {
 			c.compileTest(n.Left)
+			c.coverageMark(n.Right)
 			c.compileTest(n.Right)
 			return
 		}
@@ -282,9 +285,11 @@ func (c *compiler) compileExprNamed(e ast.Expr, name string) {
 		c.compileChain(n, false)
 
 	case *ast.Yield:
+		c.coverageSuspend(n, n.Continuation)
 		c.compileYield(n)
 
 	case *ast.Await:
+		c.coverageSuspend(n, n.Continuation)
 		c.compileExpr(n.Arg)
 		c.emitAwait(n.Start)
 
@@ -1015,6 +1020,7 @@ func (c *compiler) compileLogical(n *ast.Logical) {
 	c.traceName = trace
 	c.compileExpr(n.Left)
 	c.traceName = trace
+	c.coverageMark(n.Right)
 	c.compileExpr(n.Right)
 }
 
@@ -1022,8 +1028,10 @@ func (c *compiler) compileConditional(n *ast.Conditional) {
 	trace := c.traceIn
 	c.compileTest(n.Test)
 	c.traceName = trace
+	c.coverageMark(n.Cons)
 	c.compileExpr(n.Cons)
 	c.traceName = trace
+	c.coverageMark(n.Alt)
 	c.compileExpr(n.Alt)
 }
 
@@ -1318,6 +1326,9 @@ func (c *compiler) compileDeleteChain(n *ast.Unary, m *ast.Member) {
 		return
 	}
 	c.compileChainLink(m.Object)
+	if m.Optional {
+		c.coverageMark(m)
+	}
 	c.compileMemberKey(m)
 }
 
@@ -1334,6 +1345,9 @@ func (c *compiler) compileChainLinkThis(e ast.Expr) {
 		return
 	}
 	c.compileChainLink(m.Object)
+	if m.Optional {
+		c.coverageMark(m)
+	}
 	switch {
 	case m.Computed:
 		c.compileExpr(m.Property)
@@ -1355,6 +1369,9 @@ func (c *compiler) compileChainLink(e ast.Expr) {
 			return
 		}
 		c.compileChainLink(n.Object)
+		if n.Optional {
+			c.coverageMark(n)
+		}
 		switch {
 		case n.Computed:
 			c.compileExpr(n.Property)
@@ -1368,6 +1385,9 @@ func (c *compiler) compileChainLink(e ast.Expr) {
 		}
 
 	case *ast.Call:
+		if n.Optional {
+			c.coverageMark(n)
+		}
 		if _, isSuper := n.Callee.(*ast.Super); isSuper {
 			// `super()?.x`: the call is the base the chain reads from, and a
 			// super call is never itself optional.
@@ -1395,6 +1415,9 @@ func (c *compiler) compileChainLink(e ast.Expr) {
 				return
 			}
 			c.compileChainLink(m.Object)
+			if m.Optional {
+				c.coverageMark(m)
+			}
 			switch {
 			case m.Computed:
 				c.compileExpr(m.Property)

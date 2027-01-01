@@ -1,6 +1,6 @@
 package regcomp
 
-import "github.com/go-quickjs/go-quickjs/internal/ast"
+import "github.com/darrenoakey/uiproof-quickjs/internal/ast"
 
 type argumentsNotes struct {
 	aliases [][2]notedIdent

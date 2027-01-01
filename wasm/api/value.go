@@ -3,7 +3,7 @@ package api
 import (
 	"math"
 
-	"github.com/go-quickjs/go-quickjs/wasm/internal/internalapi"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/internalapi"
 )
 
 // Value is a value of any value type, as Function.CallValues, tables and

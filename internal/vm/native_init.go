@@ -1,6 +1,6 @@
 package vm
 
-import "github.com/go-quickjs/go-quickjs/internal/bytecode"
+import "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 
 // regInitPlan is rc's Stores, the plan of an initializer's body, as the
 // native handlers read it (regCode's initPlan), or nil. The native

@@ -1,6 +1,6 @@
 package engine
 
-import "github.com/go-quickjs/go-quickjs/wasm/internal/module"
+import "github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 
 // V128 is a 128-bit vector, its low lanes in Lo.
 type V128 struct {

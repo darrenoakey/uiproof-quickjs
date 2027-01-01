@@ -1,6 +1,6 @@
 package mir
 
-import "github.com/go-quickjs/go-quickjs/internal/jit/ssa"
+import "github.com/darrenoakey/uiproof-quickjs/internal/jit/ssa"
 
 // localArithmetic checks a short interval before spilling at full register
 // pressure. R11 may serve as scratch in the definition before its result

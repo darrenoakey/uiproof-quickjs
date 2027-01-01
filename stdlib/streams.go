@@ -1,7 +1,7 @@
 package stdlib
 
 import (
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // Streams installs the web's streams: ReadableStream, WritableStream,

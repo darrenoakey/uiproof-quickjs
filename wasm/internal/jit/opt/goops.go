@@ -1,6 +1,6 @@
 package opt
 
-import "github.com/go-quickjs/go-quickjs/wasm/internal/opcode"
+import "github.com/darrenoakey/uiproof-quickjs/wasm/internal/opcode"
 
 // The instructions Go runs (OpGoOp): memory.size, memory.grow,
 // memory.copy and memory.fill but where the code does them (InCode),

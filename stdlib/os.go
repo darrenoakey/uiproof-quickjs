@@ -4,7 +4,7 @@ import (
 	"os"
 	"runtime"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // OS installs the "os" module: what the host is, rather than what is on it.

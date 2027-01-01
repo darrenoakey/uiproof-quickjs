@@ -18,7 +18,7 @@ func TestCompilerApart(t *testing.T) {
 	if err != nil {
 		t.Skip("no go command")
 	}
-	const module = "github.com/go-quickjs/go-quickjs/"
+	const module = "github.com/darrenoakey/uiproof-quickjs/"
 	for _, tags := range []string{"", "quickjs_jit", "quickjs_wasm", "quickjs_jit,quickjs_wasm"} {
 		out, err := exec.Command(gotool, "list", "-deps", "-tags", tags, module+"internal/vm").Output()
 		if err != nil {

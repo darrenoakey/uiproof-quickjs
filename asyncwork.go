@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/go-quickjs/go-quickjs/internal/vm"
+	"github.com/darrenoakey/uiproof-quickjs/internal/vm"
 )
 
 // ErrWorkDone is what a function posted to an AsyncWork is called with when
@@ -117,7 +117,7 @@ var closedChan = func() chan struct{} {
 //
 // It is safe to receive from on any goroutine.
 func (r *Runtime) Wake() <-chan struct{} {
-	if r.closed || r.rt == nil || r.rt.HasPendingJobs() {
+	if r.closed || r.rt == nil || r.rt.HasSharedJobs() {
 		return closedChan
 	}
 	return r.rt.HostJobsReady()
@@ -130,7 +130,7 @@ func (r *Runtime) Busy() bool {
 	if r.closed || r.rt == nil {
 		return false
 	}
-	return r.rt.HostBusy() || r.rt.HasPendingJobs()
+	return r.rt.HostBusy() || r.rt.HasSharedJobs()
 }
 
 // RunJobsContext is RunJobs under ctx: the functions posted to AsyncWorks,

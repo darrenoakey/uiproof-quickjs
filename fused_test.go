@@ -43,7 +43,7 @@ func TestNoFusedArithmetic(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer r.Close()
-	cmd := exec.Command("go", "build", "-gcflags=github.com/go-quickjs/go-quickjs/...=-S", "./...")
+	cmd := exec.Command("go", "build", "-gcflags=github.com/darrenoakey/uiproof-quickjs/...=-S", "./...")
 	cmd.Env = append(os.Environ(), "GOOS=darwin", "GOARCH=arm64", "CGO_ENABLED=0")
 	cmd.Stdout, cmd.Stderr = w, w
 	err = cmd.Start()

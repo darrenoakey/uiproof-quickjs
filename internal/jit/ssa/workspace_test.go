@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	jitcompile "github.com/go-quickjs/go-quickjs/internal/jit/compile"
+	jitcompile "github.com/darrenoakey/uiproof-quickjs/internal/jit/compile"
 )
 
 // Arena-backed metadata must not also allocate a heap copy of the input.

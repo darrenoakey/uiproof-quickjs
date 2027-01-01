@@ -3,7 +3,7 @@
 package baseline
 
 import (
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // The typed mode compiles a template's typed code (Template.Typed: asm.js's

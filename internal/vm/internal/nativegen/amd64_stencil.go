@@ -5,8 +5,8 @@ import (
 	"slices"
 	"sort"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	. "github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	. "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
 )
 
 // stencilGen is nativeGen's stencil mode on amd64 (stencil.go): the

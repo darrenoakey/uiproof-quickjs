@@ -1,8 +1,8 @@
 package regcomp
 
 import (
-	"github.com/go-quickjs/go-quickjs/internal/ast"
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ast"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // Generators and async functions (docs/register-interpreter.md,
@@ -27,7 +27,9 @@ func suspends(fn *bytecode.Function) bool { return fn.Generator || fn.Async }
 // past it; a throw is thrown at the yield itself.
 func (g *gen) yieldExpr(n *ast.Yield, dst int) int {
 	if n.Delegate {
-		return g.yieldStar(n, dst)
+		v := g.yieldStar(n, dst)
+		g.coverageEnd(n)
+		return v
 	}
 	var v int
 	if n.Arg != nil {
@@ -43,6 +45,7 @@ func (g *gen) yieldExpr(n *ast.Yield, dst int) int {
 	g.jump(bytecode.MakeR(bytecode.RJmp, 0, 0, 0, 0), next, false)
 	g.retFrom(t)
 	g.bind(next)
+	g.coverageEnd(n)
 	return g.place(t, dst)
 }
 
@@ -64,7 +67,9 @@ func (g *gen) retFrom(v int) {
 // await.
 func (g *gen) awaitExpr(n *ast.Await, dst int) int {
 	v := g.expr(n.Arg, -1)
-	return g.place(g.awaitReg(v, n.Start), dst)
+	t := g.awaitReg(v, n.Start)
+	g.coverageEnd(n)
+	return g.place(t, dst)
 }
 
 // awaitReg awaits the value in register v at source position pos, into a

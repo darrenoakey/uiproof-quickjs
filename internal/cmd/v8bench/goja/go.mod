@@ -1,14 +1,14 @@
-module github.com/go-quickjs/go-quickjs/internal/cmd/v8bench/goja
+module github.com/darrenoakey/uiproof-quickjs/internal/cmd/v8bench/goja
 
 go 1.26.0
 
 // The benchmark harness is go-quickjs's own, from the checkout this module
 // is in.
-replace github.com/go-quickjs/go-quickjs => ../../../..
+replace github.com/darrenoakey/uiproof-quickjs => ../../../..
 
 require (
 	github.com/dop251/goja v0.0.0-20261102223426-a177d211bf60
-	github.com/go-quickjs/go-quickjs v0.0.0-00010101000000-000000000000
+	github.com/darrenoakey/uiproof-quickjs v0.0.0-00010101000000-000000000000
 )
 
 require (

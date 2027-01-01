@@ -3,8 +3,8 @@ package jit
 import (
 	"golang.org/x/sys/cpu"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 )
 
 // The front end's (compile.go's) names for amd64's assembler and registers.

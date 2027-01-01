@@ -5,7 +5,7 @@ import (
 	"math"
 	"strings"
 
-	"github.com/go-quickjs/go-quickjs/internal/ast"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ast"
 )
 
 // Module is a validated asm.js module: its parameters' names, its

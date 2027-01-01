@@ -3,7 +3,7 @@ package regexp
 import (
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/allocsize"
+	"github.com/darrenoakey/uiproof-quickjs/internal/allocsize"
 )
 
 // Footprint reports the memory re takes, for a runtime's memory limit: its

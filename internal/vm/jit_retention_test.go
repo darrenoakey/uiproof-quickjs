@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/go-quickjs/go-quickjs/internal/memstat"
+	"github.com/darrenoakey/uiproof-quickjs/internal/memstat"
 )
 
 // retentionSrc has one site, new Node(i), make objects of which some are

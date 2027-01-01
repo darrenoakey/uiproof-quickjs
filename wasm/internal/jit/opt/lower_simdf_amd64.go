@@ -1,9 +1,9 @@
 package opt
 
 import (
-	"github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
-	wjit "github.com/go-quickjs/go-quickjs/wasm/internal/jit"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/opcode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
+	wjit "github.com/darrenoakey/uiproof-quickjs/wasm/internal/jit"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/opcode"
 )
 
 // The float lane instructions, the conversions and the relaxed

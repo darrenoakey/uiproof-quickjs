@@ -1,6 +1,6 @@
 package compiler
 
-import "github.com/go-quickjs/go-quickjs/internal/ast"
+import "github.com/darrenoakey/uiproof-quickjs/internal/ast"
 
 // A function made anew at every iteration of a loop, and only ever called.
 //

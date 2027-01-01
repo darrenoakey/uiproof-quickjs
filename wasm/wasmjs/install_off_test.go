@@ -6,8 +6,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs"
-	"github.com/go-quickjs/go-quickjs/wasm/wasmjs"
+	"github.com/darrenoakey/uiproof-quickjs"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/wasmjs"
 )
 
 // TestInstallNotBuilt pins that a build without the quickjs_wasm tag has no

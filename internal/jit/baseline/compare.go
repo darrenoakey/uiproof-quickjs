@@ -2,7 +2,7 @@
 
 package baseline
 
-import "github.com/go-quickjs/go-quickjs/internal/bytecode"
+import "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 
 // A comparison of what is no number -- an object, most often, which its
 // valueOf or toString converts, and so may run script -- is Go's, called

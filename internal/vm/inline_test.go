@@ -263,7 +263,7 @@ func TestIntendedInlining(t *testing.T) {
 	for _, tags := range []string{"", "quickjs_jit"} {
 		t.Run("tags="+tags, func(t *testing.T) {
 			t.Parallel()
-			args := []string{"build", "-gcflags=github.com/go-quickjs/go-quickjs/internal/vm=-m"}
+			args := []string{"build", "-gcflags=github.com/darrenoakey/uiproof-quickjs/internal/vm=-m"}
 			if tags != "" {
 				args = append(args, "-tags", tags)
 			}

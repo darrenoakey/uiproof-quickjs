@@ -11,7 +11,7 @@
 // project authors, used under the BSD license in ../decoder/V8_LICENSE.
 package opcode
 
-import "github.com/go-quickjs/go-quickjs/wasm/internal/module"
+import "github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 
 // Opcode is an instruction's opcode, its prefix byte included for a prefixed
 // instruction.

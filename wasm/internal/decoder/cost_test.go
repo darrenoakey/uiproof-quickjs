@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 )
 
 // What validating a module costs grows with its size, not with the square
@@ -107,7 +107,7 @@ func checkLinear(t *testing.T, n int, build func(n int) []byte) {
 	}
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "cost.test.exe")
-	const pkgs = "github.com/go-quickjs/go-quickjs/wasm/internal/"
+	const pkgs = "github.com/darrenoakey/uiproof-quickjs/wasm/internal/"
 	cmd := exec.Command(gotool, "test", "-c", "-o", exe, "-covermode=count",
 		"-coverpkg="+pkgs+"decoder,"+pkgs+"module,"+pkgs+"opcode", ".")
 	cmd.Env = append(os.Environ(), "GOFLAGS=")

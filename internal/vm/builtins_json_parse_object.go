@@ -1,6 +1,6 @@
 package vm
 
-import "github.com/go-quickjs/go-quickjs/internal/wtf8"
+import "github.com/darrenoakey/uiproof-quickjs/internal/wtf8"
 
 // JSON.parse's objects by their layouts, after parseValueAt: the layout
 // lock's position JO (docs/optimizing.md), so that what changes in the

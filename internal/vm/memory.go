@@ -9,8 +9,8 @@ import (
 
 	"github.com/go-quickjs/go-intl/date"
 
-	"github.com/go-quickjs/go-quickjs/internal/allocsize"
-	"github.com/go-quickjs/go-quickjs/internal/regexp"
+	"github.com/darrenoakey/uiproof-quickjs/internal/allocsize"
+	"github.com/darrenoakey/uiproof-quickjs/internal/regexp"
 )
 
 // Memory limits.

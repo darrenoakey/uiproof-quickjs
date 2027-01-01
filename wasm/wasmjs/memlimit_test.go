@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs"
-	"github.com/go-quickjs/go-quickjs/wasm/wasmjs"
-	"github.com/go-quickjs/go-quickjs/wasm/wat"
+	"github.com/darrenoakey/uiproof-quickjs"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/wasmjs"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/wat"
 )
 
 // watBytes compiles text module src to a Uint8Array literal.

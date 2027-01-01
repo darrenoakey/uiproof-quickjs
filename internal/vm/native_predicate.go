@@ -1,6 +1,6 @@
 package vm
 
-import "github.com/go-quickjs/go-quickjs/internal/bytecode"
+import "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 
 // regTypeofLeaf recognizes a parameter's or upvalue's typeof comparison with a type
 // name. Its descriptor holds RJTypeof, the type and equality sense, the

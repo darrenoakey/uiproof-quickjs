@@ -11,7 +11,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // Workers lets a script start workers -- node:worker_threads' Worker, and the

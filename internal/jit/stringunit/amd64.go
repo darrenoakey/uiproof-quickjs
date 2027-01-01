@@ -2,7 +2,7 @@
 // interpreter and both JIT tiers.
 package stringunit
 
-import . "github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
+import . "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
 
 // AMD64 reads a flat string's in-bounds unit at i into i, clobbering
 // s and t. It branches to miss with s and i intact unless every UTF-16

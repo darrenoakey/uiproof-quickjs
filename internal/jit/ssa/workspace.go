@@ -3,8 +3,8 @@ package ssa
 import (
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/arena"
-	"github.com/go-quickjs/go-quickjs/internal/jit/ir"
+	"github.com/darrenoakey/uiproof-quickjs/internal/arena"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/ir"
 )
 
 // A Workspace is the memory a compile builds in: a Func built in one

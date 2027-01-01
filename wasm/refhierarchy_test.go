@@ -3,7 +3,7 @@ package wasm_test
 import (
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/wasm/api"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/api"
 )
 
 // TestReferencesCrossHierarchiesAtTheBoundary pins how a reference the host

@@ -27,7 +27,7 @@
 // level. Deeper text is an *Error.
 package wat
 
-import "github.com/go-quickjs/go-quickjs/wasm/internal/text"
+import "github.com/darrenoakey/uiproof-quickjs/wasm/internal/text"
 
 // Error is a syntax error in a text module, at a 1-based line and column.
 type Error = text.Error

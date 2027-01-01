@@ -7,10 +7,10 @@ import (
 	"math"
 	"strings"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
-	"github.com/go-quickjs/go-quickjs/internal/compiler"
-	"github.com/go-quickjs/go-quickjs/internal/parser"
-	"github.com/go-quickjs/go-quickjs/internal/vm"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/compiler"
+	"github.com/darrenoakey/uiproof-quickjs/internal/parser"
+	"github.com/darrenoakey/uiproof-quickjs/internal/vm"
 )
 
 // bytecodeFunc is the compiled form Eval hands to the interpreter. It is

@@ -3,8 +3,8 @@ package opt
 import (
 	"sync"
 
-	wjit "github.com/go-quickjs/go-quickjs/wasm/internal/jit"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
+	wjit "github.com/darrenoakey/uiproof-quickjs/wasm/internal/jit"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 )
 
 // workspace is what a compile works in -- the IR's values and blocks, the

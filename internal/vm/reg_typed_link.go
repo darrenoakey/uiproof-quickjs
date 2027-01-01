@@ -3,7 +3,7 @@ package vm
 import (
 	"os"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // The link of typed code (docs/register-interpreter.md, "The typed

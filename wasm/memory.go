@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/go-quickjs/go-quickjs/wasm/api"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/engine"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/internalapi"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/api"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/engine"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/internalapi"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 )
 
 // memory is an api.Memory: memory index of a module running code.

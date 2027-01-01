@@ -6,8 +6,8 @@ import (
 	"math"
 	"math/bits"
 
-	"github.com/go-quickjs/go-quickjs/internal/bignum"
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bignum"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // BigInt.

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	wjit "github.com/go-quickjs/go-quickjs/wasm/internal/jit"
+	wjit "github.com/darrenoakey/uiproof-quickjs/wasm/internal/jit"
 )
 
 // The JIT makes the relaxed SIMD choices the interpreter makes on this

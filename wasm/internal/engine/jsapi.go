@@ -1,6 +1,6 @@
 package engine
 
-import "github.com/go-quickjs/go-quickjs/wasm/internal/module"
+import "github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 
 // What an embedder binding wasm to a host language needs beyond running it:
 // linking one import at a time, so that the host can report errors in the

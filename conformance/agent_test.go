@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/go-quickjs/go-quickjs"
-	"github.com/go-quickjs/go-quickjs/internal/sharedmem"
+	"github.com/darrenoakey/uiproof-quickjs"
+	"github.com/darrenoakey/uiproof-quickjs/internal/sharedmem"
 )
 
 // $262.agent: concurrent agents, each a runtime of its own on a goroutine of

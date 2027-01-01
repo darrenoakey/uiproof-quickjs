@@ -6,7 +6,7 @@ import (
 	"runtime"
 	"testing"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // TestMemoryLimit pins that WithMemoryLimit stops a script that holds more

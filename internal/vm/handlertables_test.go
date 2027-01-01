@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 var updateHandlerTables = flag.Bool("update-handler-tables", false, "rewrite testdata/handlertables*.txt from the tables as they are")

@@ -1,6 +1,6 @@
 package nativegen
 
-import . "github.com/go-quickjs/go-quickjs/internal/jit/asm/arm64"
+import . "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/arm64"
 
 // polyOwnStore is amd64's probe, retaining the source address in rD: an
 // entry of the object's own slot goes to own, one of an addition to add

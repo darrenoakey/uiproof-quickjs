@@ -3,8 +3,8 @@ package main
 import (
 	"math"
 
-	. "github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
-	rd "github.com/go-quickjs/go-quickjs/wasm/internal/engine/internal/regdef"
+	. "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
+	rd "github.com/darrenoakey/uiproof-quickjs/wasm/internal/engine/internal/regdef"
 )
 
 // The machine registers on amd64, kept across the dispatch:

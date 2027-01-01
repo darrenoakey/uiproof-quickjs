@@ -3,7 +3,7 @@ package vm
 import (
 	"strconv"
 
-	"github.com/go-quickjs/go-quickjs/internal/jsnum"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jsnum"
 )
 
 // builtins_json_parse_object.go's numbers (parseNumber), in a file of their

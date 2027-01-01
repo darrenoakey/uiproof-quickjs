@@ -3,9 +3,9 @@ package wasm
 import (
 	"context"
 
-	"github.com/go-quickjs/go-quickjs/wasm/api"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/internalapi"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/api"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/internalapi"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 )
 
 // CompiledModule is a module decoded and validated, ready to be instantiated

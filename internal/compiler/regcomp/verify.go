@@ -1,6 +1,6 @@
 package regcomp
 
-import "github.com/go-quickjs/go-quickjs/internal/bytecode"
+import "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 
 // Verify checks what the register interpreter takes on trust, reading
 // registers and code without bounds checks: every register an instruction
@@ -388,6 +388,9 @@ func coldOK(rc *bytecode.RegCode, fn *bytecode.Function, pc int, w bytecode.RIns
 		if fn.Debug == nil {
 			// One of StressMark's.
 			return StressMark != nil && b == 0
+		}
+		if b == 2 {
+			return pc < len(rc.Aux) && int(rc.Aux[pc]) < len(fn.Debug.Coverage)
 		}
 		return b <= 1 && pc < len(rc.Aux) && int(rc.Aux[pc]) < len(fn.Debug.Statements)
 	case bytecode.RCheckGlobalRef:

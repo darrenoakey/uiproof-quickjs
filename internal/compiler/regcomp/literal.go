@@ -3,8 +3,8 @@ package regcomp
 import (
 	"fmt"
 
-	"github.com/go-quickjs/go-quickjs/internal/ast"
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ast"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // Literals -- BigInts, templates, object and array literals -- spread
@@ -346,13 +346,13 @@ func (g *gen) spreadCall(n *ast.Call, dst int) int {
 	if m, ok := n.Callee.(*ast.Member); ok && special(m) {
 		mm := *m
 		if m.Optional {
-			mm.Object, mm.Optional = g.optionalLink(m.Object), false
+			mm.Object, mm.Optional = g.optionalLink(m.Object, m), false
 		}
 		g.specialCallee(&mm, w)
 	} else if ok {
 		obj := m.Object
 		if m.Optional {
-			obj = g.optionalLink(obj)
+			obj = g.optionalLink(obj, m)
 		}
 		g.into(obj, w+1)
 		if m.Computed {
@@ -381,6 +381,7 @@ func (g *gen) spreadCall(n *ast.Call, dst int) int {
 			panic("regcomp: an optional call outside its chain")
 		}
 		g.nullishJump(w, g.chain.nullish)
+		g.coverageMark(n)
 	}
 	var flags uint8
 	if len(n.Args) == 1 {
@@ -426,7 +427,7 @@ func (g *gen) nullishJump(r int, target *mark) {
 
 // optionalLink evaluates the object of an optional link, n's, and jumps to
 // the chain's end where it is nullish: the object, as a register operand.
-func (g *gen) optionalLink(object ast.Expr) ast.Expr {
+func (g *gen) optionalLink(object ast.Expr, link ast.Node) ast.Expr {
 	if g.chain == nil {
 		panic("regcomp: an optional link outside its chain")
 	}
@@ -436,6 +437,7 @@ func (g *gen) optionalLink(object ast.Expr) ast.Expr {
 		o = g.place(o, g.alloc())
 	}
 	g.nullishJump(o, g.chain.nullish)
+	g.coverageMark(link)
 	return &regExpr{Ident: &ast.Ident{Start: int32(object.Pos())}, reg: o}
 }
 
@@ -473,6 +475,7 @@ func (g *gen) nullish(n *ast.Logical, dst int) int {
 	g.nullishJump(d, rhs)
 	g.jump(bytecode.MakeR(bytecode.RJmp, 0, 0, 0, 0), end, false)
 	g.bind(rhs)
+	g.coverageMark(n.Right)
 	g.into(n.Right, d)
 	g.bind(end)
 	return g.place(d, dst)
@@ -517,14 +520,14 @@ func (g *gen) chainCall(n *ast.Call, dst int) int {
 	if m, ok := callee.(*ast.Member); ok && special(m) {
 		mm := *m
 		if m.Optional {
-			mm.Object, mm.Optional = g.optionalLink(m.Object), false
+			mm.Object, mm.Optional = g.optionalLink(m.Object, m), false
 		}
 		g.specialCallee(&mm, w)
 		op = bytecode.RCallMW
 	} else if ok {
 		obj := m.Object
 		if m.Optional {
-			obj = g.optionalLink(obj)
+			obj = g.optionalLink(obj, m)
 		}
 		g.into(obj, w+1)
 		if m.Computed {
@@ -555,6 +558,7 @@ func (g *gen) chainCall(n *ast.Call, dst int) int {
 			panic("regcomp: an optional call outside its chain")
 		}
 		g.nullishJump(w, g.chain.nullish)
+		g.coverageMark(n)
 	}
 	d := dst
 	if d < 0 {

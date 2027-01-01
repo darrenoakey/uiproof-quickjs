@@ -114,7 +114,7 @@ func TestNoTestSetsAProcessSwitch(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	const module = "github.com/go-quickjs/go-quickjs"
+	const module = "github.com/darrenoakey/uiproof-quickjs"
 	var found []string
 	for _, path := range tests {
 		src, err := os.ReadFile(path)

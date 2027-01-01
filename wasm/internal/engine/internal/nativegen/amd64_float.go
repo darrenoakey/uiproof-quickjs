@@ -1,8 +1,8 @@
 package main
 
 import (
-	. "github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
-	rd "github.com/go-quickjs/go-quickjs/wasm/internal/engine/internal/regdef"
+	. "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
+	rd "github.com/darrenoakey/uiproof-quickjs/wasm/internal/engine/internal/regdef"
 )
 
 // The float operators: SSE's scalar instructions, whose NaNs are what the

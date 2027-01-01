@@ -3,7 +3,7 @@ package regcomp
 import (
 	"math"
 
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // stepPartners are the compare-and-branches a step-and-branch is made

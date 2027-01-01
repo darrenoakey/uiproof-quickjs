@@ -11,9 +11,9 @@ import (
 	"strings"
 	"testing"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
-	"github.com/go-quickjs/go-quickjs/stdlib"
-	"github.com/go-quickjs/go-quickjs/wasm/wasmjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
+	"github.com/darrenoakey/uiproof-quickjs/stdlib"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/wasmjs"
 )
 
 // builderPath is the WebAssembly specification's module builder, which the

@@ -9,7 +9,7 @@ import (
 	"testing"
 	"weak"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/crash"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/crash"
 )
 
 // The package's tests' runtimes panic where a compile crashes (crash.Error,

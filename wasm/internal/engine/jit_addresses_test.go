@@ -8,7 +8,7 @@ import (
 	"testing"
 	"unsafe"
 
-	wjit "github.com/go-quickjs/go-quickjs/wasm/internal/jit"
+	wjit "github.com/darrenoakey/uiproof-quickjs/wasm/internal/jit"
 )
 
 // processAddresses are the process's own variables whose addresses native

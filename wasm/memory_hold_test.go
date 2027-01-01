@@ -5,7 +5,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/wasm"
+	"github.com/darrenoakey/uiproof-quickjs/wasm"
 )
 
 // TestReadViewOutlivesDroppedRuntime checks that a view Memory.Read gave

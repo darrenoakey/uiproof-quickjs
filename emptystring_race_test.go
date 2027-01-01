@@ -4,7 +4,7 @@ import (
 	"sync"
 	"testing"
 
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // TestEmptyStringIsNotWritten pins that runtimes on separate goroutines

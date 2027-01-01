@@ -8,8 +8,8 @@ import (
 	"unicode/utf8"
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/jsonscan"
-	"github.com/go-quickjs/go-quickjs/internal/wtf8"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jsonscan"
+	"github.com/darrenoakey/uiproof-quickjs/internal/wtf8"
 )
 
 // builtins_json_elements.go's strings' quoting (appendJSONString first, with

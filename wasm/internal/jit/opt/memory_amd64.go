@@ -5,8 +5,8 @@ import (
 	"math/bits"
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
-	wjit "github.com/go-quickjs/go-quickjs/wasm/internal/jit"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
+	wjit "github.com/darrenoakey/uiproof-quickjs/wasm/internal/jit"
 )
 
 // The accesses of any memory on amd64 -- another than 0, one of i64

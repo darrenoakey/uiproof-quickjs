@@ -3,8 +3,8 @@ package jit
 import (
 	"unsafe"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
-	"github.com/go-quickjs/go-quickjs/wasm/internal/module"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
+	"github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 )
 
 // loadWord loads the word at m into r.

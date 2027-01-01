@@ -9,8 +9,8 @@ import (
 	"unsafe"
 	"weak"
 
-	ijit "github.com/go-quickjs/go-quickjs/internal/jit"
-	wjit "github.com/go-quickjs/go-quickjs/wasm/internal/jit"
+	ijit "github.com/darrenoakey/uiproof-quickjs/internal/jit"
+	wjit "github.com/darrenoakey/uiproof-quickjs/wasm/internal/jit"
 )
 
 // What the JIT holds for a Code, and what it drops to stay within the

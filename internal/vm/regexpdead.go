@@ -3,7 +3,7 @@ package vm
 import (
 	"strings"
 
-	"github.com/go-quickjs/go-quickjs/internal/regexp"
+	"github.com/darrenoakey/uiproof-quickjs/internal/regexp"
 )
 
 // A call of RegExp.prototype.exec whose result nothing reads -- a

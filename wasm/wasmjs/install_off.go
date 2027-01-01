@@ -2,7 +2,7 @@
 
 package wasmjs
 
-import quickjs "github.com/go-quickjs/go-quickjs"
+import quickjs "github.com/darrenoakey/uiproof-quickjs"
 
 // Install would define the global WebAssembly on rt; this build has no
 // WebAssembly, and it returns ErrNotBuilt.

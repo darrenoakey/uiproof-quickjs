@@ -1,6 +1,6 @@
 package regexpgen
 
-import "github.com/go-quickjs/go-quickjs/internal/jit/asm/amd64"
+import "github.com/darrenoakey/uiproof-quickjs/internal/jit/asm/amd64"
 
 var amd64Regs = [numVregs]amd64.Reg{
 	rRX: amd64.RDI,

@@ -5,8 +5,8 @@ package main
 import (
 	"testing"
 
-	"github.com/go-quickjs/go-quickjs/internal/jit/abi"
-	"github.com/go-quickjs/go-quickjs/internal/jit/mir"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/abi"
+	"github.com/darrenoakey/uiproof-quickjs/internal/jit/mir"
 )
 
 // TestCodeStatesLeavesOutStatics has codeStates hash two descriptions

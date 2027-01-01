@@ -1,8 +1,8 @@
 package regcomp
 
 import (
-	"github.com/go-quickjs/go-quickjs/internal/ast"
-	"github.com/go-quickjs/go-quickjs/internal/bytecode"
+	"github.com/darrenoakey/uiproof-quickjs/internal/ast"
+	"github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 )
 
 // A try statement is compiled to handler tables (docs/register-interpreter.md,
@@ -25,7 +25,8 @@ type prot struct {
 	to     *mark
 	reg    int
 	// finally is the finally clause's statements, nil for a catch clause.
-	finally []ast.Stmt
+	finally     []ast.Stmt
+	finallyNode *ast.TryStmt
 	// cursor is, for a for-of loop's handler, the register of its cursor,
 	// which an exit closes, and iterOf the loop, which a continue of it
 	// does not leave; -1 and nil otherwise.
@@ -94,7 +95,8 @@ const finallyDepth = 4
 // finally clauses among them, innermost first, each outside the ranges of
 // the handlers it is past and inside those of the rest, and then the exit
 // itself, by last.
-func (g *gen) leave(from int, last func()) {
+func (g *gen) leave(from int, last func()) { g.leaveWithCoverage(from, last, nil) }
+func (g *gen) leaveWithCoverage(from int, last func(), breakTarget *loop) {
 	crossed := g.prots[from:]
 	fin := false
 	for _, p := range crossed {
@@ -113,6 +115,9 @@ func (g *gen) leave(from int, last func()) {
 			continue
 		}
 		if p.cursor >= 0 {
+			if breakTarget != nil && p.iterOf == breakTarget && breakTarget.coverageForOf != nil {
+				g.coverageEnd(breakTarget.coverageForOf)
+			}
 			// A loop left closes its iterator, which may throw.
 			switch {
 			case p.async:
@@ -134,7 +139,7 @@ func (g *gen) leave(from int, last func()) {
 			loops := savedLoops
 			s.conts = append(s.conts, func() {
 				g.prots, g.loops = outer, loops
-				g.leave(from, last)
+				g.leaveWithCoverage(from, last, breakTarget)
 			})
 			g.number(float64(len(s.conts)+1), p.shared.kind)
 			s.top = max(s.top, g.top)
@@ -146,7 +151,7 @@ func (g *gen) leave(from int, last func()) {
 		}
 		g.prots = saved[: from+i : from+i]
 		g.loops = savedLoops[:p.loops:p.loops]
-		g.finallyCopy(p.finally)
+		g.finallyCopy(p.finally, p.finallyNode)
 		g.prots, g.loops = saved, savedLoops
 		if g.err != "" {
 			return
@@ -159,15 +164,16 @@ func (g *gen) leave(from int, last func()) {
 }
 
 // finallyCopy compiles a copy of a finally clause's statements.
-func (g *gen) finallyCopy(list []ast.Stmt) {
+func (g *gen) finallyCopy(list []ast.Stmt, node *ast.TryStmt) {
 	g.copies++
-	g.finallyBody(list)
+	g.finallyBody(list, node)
 	g.copies--
 }
 
 // finallyBody compiles a finally clause's statements, the statement's
 // completion value kept around them.
-func (g *gen) finallyBody(list []ast.Stmt) {
+func (g *gen) finallyBody(list []ast.Stmt, node *ast.TryStmt) {
+	g.coverageFinally(node)
 	mark := g.top
 	if g.completion > 0 {
 		// What the clause produces is not the statement's value: the try
@@ -219,7 +225,7 @@ func (g *gen) tryStmt(n *ast.TryStmt) {
 	}
 	var fin, cat *prot
 	if n.Finally != nil {
-		fin = &prot{to: g.newMark(), reg: g.alloc(), finally: n.Finally, cursor: -1}
+		fin = &prot{to: g.newMark(), reg: g.alloc(), finally: n.Finally, finallyNode: n, cursor: -1}
 		if g.copies >= finallyDepth {
 			fin.shared = &finShared{entry: g.newMark(), kind: g.alloc()}
 		}
@@ -241,6 +247,7 @@ func (g *gen) tryStmt(n *ast.TryStmt) {
 		g.unprotect(cat)
 		g.jump(bytecode.MakeR(bytecode.RJmp, 0, 0, 0, 0), after, false)
 		g.bind(cat.to)
+		g.coverageMark(n.Catch)
 		// What the block produced before it threw is not the statement's
 		// value.
 		g.resetCompletion()
@@ -254,6 +261,9 @@ func (g *gen) tryStmt(n *ast.TryStmt) {
 		g.stmts(n.Catch.Body)
 	}
 	g.bind(after)
+	if n.Catch != nil && fin != nil {
+		g.coverageEnd(n.Catch)
+	}
 	if fin == nil {
 		return
 	}
@@ -263,10 +273,10 @@ func (g *gen) tryStmt(n *ast.TryStmt) {
 		return
 	}
 	end := g.newMark()
-	g.finallyCopy(n.Finally)
+	g.finallyCopy(n.Finally, n)
 	g.jump(bytecode.MakeR(bytecode.RJmp, 0, 0, 0, 0), end, false)
 	g.bind(fin.to)
-	g.finallyCopy(n.Finally)
+	g.finallyCopy(n.Finally, n)
 	g.at(n.Start)
 	g.emit(bytecode.MakeR(bytecode.RThrow, 0, r16(fin.reg), 0, 0))
 	g.bind(end)
@@ -297,7 +307,7 @@ func (g *gen) finallyShared(fin *prot, list []ast.Stmt, pos int) {
 	g.bind(s.entry)
 	saved := g.top
 	g.top = s.top
-	g.finallyBody(list)
+	g.finallyBody(list, fin.finallyNode)
 	end, rethrow := g.newMark(), g.newMark()
 	g.jumpIfKind(s.kind, 0, end)
 	g.jumpIfKind(s.kind, 1, rethrow)
@@ -374,7 +384,7 @@ func (g *gen) usingScope(pos int, async bool, body func()) {
 		return
 	}
 	end := g.newMark()
-	g.finallyCopy(fin.finally)
+	g.finallyCopy(fin.finally, fin.finallyNode)
 	g.jump(bytecode.MakeR(bytecode.RJmp, 0, 0, 0, 0), end, false)
 	g.bind(fin.to)
 	g.disposeOut(ds, fin.reg)
@@ -528,7 +538,7 @@ func (g *gen) finallyAround() bool {
 // or return that leaves the loop marks it done all the same (iter_close),
 // so that the next loop takes it rather than making one; a throw leaves
 // it as it is.
-func (g *gen) forOfStmt(left ast.Node, right ast.Expr, body ast.Stmt, await, in bool, label labelSet, pos int) {
+func (g *gen) forOfStmt(left ast.Node, right ast.Expr, body ast.Stmt, await, in bool, label labelSet, pos int, coverageOwner ast.Node) {
 	var target ast.Expr
 	lexical := false
 	fresh := -1
@@ -554,7 +564,7 @@ func (g *gen) forOfStmt(left ast.Node, right ast.Expr, body ast.Stmt, await, in 
 	}
 	id, ok := target.(*ast.Ident)
 	if !ok {
-		g.forOfPattern(target, right, body, await, in, label, pos, lexical, left)
+		g.forOfPattern(target, right, body, await, in, label, pos, lexical, left, coverageOwner)
 		return
 	}
 	res, ok := g.rec.WriteOf(id)
@@ -594,12 +604,14 @@ func (g *gen) forOfStmt(left ast.Node, right ast.Expr, body ast.Stmt, await, in 
 		return
 	}
 	src := g.expr(right, -1)
+	coverageFlag := g.forInCoverageFlag(coverageOwner, src)
 	cursor := g.alloc()
 	// The cursor is made, and stepped, at a position no line of their
 	// own starts: the last of the expression's, or before it (forHead).
 	head := g.forHead(pos)
 	g.emit(bytecode.MakeR(cursorStart(await, in), 0, r16(cursor), r16(src), 0))
 	l := g.pushLoop(label)
+	g.prepareForOfCoverage(l, coverageOwner)
 	g.bind(l.cont)
 	if fresh >= 0 {
 		g.closeRegs([]int{fresh})
@@ -652,13 +664,15 @@ func (g *gen) forOfStmt(left ast.Node, right ast.Expr, body ast.Stmt, await, in 
 		g.closeThrow(p)
 	}
 	g.bind(l.brk)
+	g.forInCoverageEnd(coverageOwner, coverageFlag)
+	g.finishForOfCoverage(l)
 	g.popLoop()
 }
 
 // forOfPattern is forOfStmt with a pattern, or an assignment's property,
 // for its target: each turn's value unpacked into it in the loop's body,
 // where a throw closes the iterator.
-func (g *gen) forOfPattern(target ast.Expr, right ast.Expr, body ast.Stmt, await, in bool, label labelSet, pos int, lexical bool, left ast.Node) {
+func (g *gen) forOfPattern(target ast.Expr, right ast.Expr, body ast.Stmt, await, in bool, label labelSet, pos int, lexical bool, left ast.Node, coverageOwner ast.Node) {
 	_, declaring := left.(*ast.VarDecl)
 	if lexical {
 		// The head's expression sees the bindings in their dead zone; a
@@ -667,10 +681,12 @@ func (g *gen) forOfPattern(target ast.Expr, right ast.Expr, body ast.Stmt, await
 		g.patternBindings(target)
 	}
 	src := g.expr(right, -1)
+	coverageFlag := g.forInCoverageFlag(coverageOwner, src)
 	cursor := g.alloc()
 	head := g.forHead(pos)
 	g.emit(bytecode.MakeR(cursorStart(await, in), 0, r16(cursor), r16(src), 0))
 	l := g.pushLoop(label)
+	g.prepareForOfCoverage(l, coverageOwner)
 	g.bind(l.cont)
 	if lexical {
 		// Each turn's bindings are new ones, in their dead zone until the
@@ -701,7 +717,68 @@ func (g *gen) forOfPattern(target ast.Expr, right ast.Expr, body ast.Stmt, await
 		g.closeThrow(p)
 	}
 	g.bind(l.brk)
+	g.forInCoverageEnd(coverageOwner, coverageFlag)
+	g.finishForOfCoverage(l)
 	g.popLoop()
+}
+
+// V8 records the normal loop continuation only for a non-nullish
+// enumeration. Record the already-evaluated operand's nullishness as a
+// private compiler boolean: do not evaluate or retain the source twice.
+func (g *gen) forInCoverageFlag(owner ast.Node, src int) int {
+	if _, ok := owner.(*ast.ForInStmt); !ok || g.fn.Debug == nil {
+		return -1
+	}
+	found := false
+	for _, index := range g.rec.coverageAt(owner) {
+		if g.fn.Debug.Coverage[index].Kind == "continuation" {
+			found = true
+			break
+		}
+	}
+	if !found {
+		return -1
+	}
+	reg := g.alloc()
+	done := g.newMark()
+	g.emit(bytecode.MakeR(bytecode.RLoadFalse, 0, r16(reg), 0, 0))
+	g.jump(bytecode.MakeR(bytecode.RJNull, 0, r16(src), 0, 0), done, true)
+	g.emit(bytecode.MakeR(bytecode.RLoadTrue, 0, r16(reg), 0, 0))
+	g.bind(done)
+	return reg
+}
+func (g *gen) forInCoverageEnd(owner ast.Node, flag int) {
+	if flag < 0 {
+		return
+	}
+	done := g.newMark()
+	g.jump(bytecode.MakeR(bytecode.RJmpF, 0, r16(flag), 0, 0), done, false)
+	g.coverageEnd(owner)
+	g.bind(done)
+}
+
+// V8's for-of continuation is inside the synthetic try, before
+// iterator finalization. Exhaustion records at the normal loop exit;
+// a break to this loop records immediately before its actual close,
+// even when iterator.return throws, and bypasses the exhaustion marker.
+func (g *gen) prepareForOfCoverage(l *loop, owner ast.Node) {
+	if _, ok := owner.(*ast.ForOfStmt); !ok || g.fn.Debug == nil {
+		return
+	}
+	for _, index := range g.rec.coverageAt(owner) {
+		if g.fn.Debug.Coverage[index].Kind == "continuation" {
+			l.coverageForOf = owner
+			l.afterCoverage = g.newMark()
+			return
+		}
+	}
+}
+func (g *gen) finishForOfCoverage(l *loop) {
+	if l.afterCoverage == nil {
+		return
+	}
+	g.coverageEnd(l.coverageForOf)
+	g.bind(l.afterCoverage)
 }
 
 // forHead is the position a for-of or a for-in loop at pos makes and steps

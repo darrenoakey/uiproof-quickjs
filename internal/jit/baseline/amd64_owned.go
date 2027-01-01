@@ -2,7 +2,7 @@
 
 package baseline
 
-import "github.com/go-quickjs/go-quickjs/internal/bytecode"
+import "github.com/darrenoakey/uiproof-quickjs/internal/bytecode"
 
 // ownedCall is the call w at pc made by the owned variant's handler i
 // (owned.go): the block written back, the context's continuation and code

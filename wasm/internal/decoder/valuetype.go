@@ -1,6 +1,6 @@
 package decoder
 
-import "github.com/go-quickjs/go-quickjs/wasm/internal/module"
+import "github.com/darrenoakey/uiproof-quickjs/wasm/internal/module"
 
 // Exported limits other packages check at run time, with the same values
 // as V8Limits.

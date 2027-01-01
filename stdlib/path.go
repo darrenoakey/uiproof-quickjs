@@ -5,7 +5,7 @@
 package stdlib
 
 import (
-	quickjs "github.com/go-quickjs/go-quickjs"
+	quickjs "github.com/darrenoakey/uiproof-quickjs"
 )
 
 // Path installs the "path" module, which is pure computation: it works on the
